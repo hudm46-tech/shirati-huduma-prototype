@@ -113,17 +113,49 @@
           0 0 0 8px #334155,
           0 18px 40px rgba(15, 23, 42, 0.22) !important;
         margin: auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
+      }
+    }
+      main {
+        width: 100vw !important;
+        height: 100dvh !important;
+        min-height: 100dvh !important;
+        padding: 6px !important;
+        margin: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        background: #F3F6FA;
+      }
+      .phone-frame {
+        width: min(390px, 96vw) !important;
+        height: min(844px, 96dvh) !important;
+        max-height: 96dvh !important;
+        border-radius: 36px !important;
+        box-shadow:
+          0 0 0 6px #1A1A1A,
+          0 0 0 8px #334155,
+          0 18px 40px rgba(15, 23, 42, 0.22) !important;
+        margin: auto !important;
       }
     }
     }
 
     .screen-scroll {
-      flex: 1;
+      flex: 1 1 0%;
+      min-height: 0;
       overflow-y: auto;
       overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      overscroll-behavior: contain;
       scrollbar-width: none;
       -ms-overflow-style: none;
+    }
+    .screen-scroll::-webkit-scrollbar {
+      display: none;
     }
     .screen-scroll::-webkit-scrollbar {
       display: none;
@@ -200,7 +232,7 @@
       </div>
 
       <!-- Dynamic Screen Container -->
-      <div id="appContent" class="flex-1 flex flex-col overflow-hidden relative">
+      <div id="appContent" class="flex-1 min-h-0 flex flex-col overflow-hidden relative">
         <!-- Active screen renders here -->
       </div>
 
