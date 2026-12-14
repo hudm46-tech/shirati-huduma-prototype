@@ -1,0 +1,1798 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shirati Huduma — Interactive Mobile UI Prototype</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Load Material Icons Rounded -->
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#1D5BD6',
+            primaryDark: '#1544A6',
+            primaryLight: '#E8F0FE',
+            whatsapp: '#25D366',
+            whatsappDark: '#1DA851',
+            accent: '#F5A623',
+            accentLight: '#FEF3C7',
+            surfaceBg: '#F3F6FA',
+            textMain: '#1A1A1A',
+            textMuted: '#6B7280',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          boxShadow: {
+            m3Card: '0 4px 16px rgba(15, 23, 42, 0.05)',
+            m3Float: '0 10px 28px rgba(29, 91, 214, 0.18)',
+            glass: '0 8px 32px rgba(15, 23, 42, 0.09)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(29, 91, 214, 0.12) 0%, transparent 38%),
+        radial-gradient(circle at 82% 8%, rgba(37, 211, 102, 0.09) 0%, transparent 34%),
+        #F3F6FA;
+      color: #1A1A1A;
+      min-height: 100vh;
+    }
+
+    h1, h2, h3, .font-heading {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Mobile Frame 390x844 */
+    .phone-frame {
+      width: 390px;
+      height: 844px;
+      border-radius: 44px;
+      background: #F3F6FA;
+      box-shadow:
+        0 0 0 10px #1A1A1A,
+        0 0 0 12px #334155,
+        0 28px 64px rgba(15, 23, 42, 0.24);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 430px) {
+      .phone-frame {
+        width: 100vw;
+        height: 100dvh;
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+
+    .screen-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Frosted Glassmorphism utility classes */
+    .glass-surface {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    .glass-blue {
+      background: linear-gradient(135deg, rgba(29, 91, 214, 0.88) 0%, rgba(21, 68, 166, 0.84) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 12px 28px rgba(29, 91, 214, 0.28);
+    }
+
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.06);
+    }
+
+    .pin-marker {
+      transform: translate(-50%, -100%) scale(1);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .pin-marker:hover,
+    .pin-marker.active {
+      transform: translate(-50%, -100%) scale(1.16);
+      z-index: 30;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.85); opacity: 0.75; }
+      70% { transform: scale(1.85); opacity: 0; }
+      100% { transform: scale(1.85); opacity: 0; }
+    }
+    .pulse-dot::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 9999px;
+      background: rgba(29, 91, 214, 0.45);
+      animation: pulseRing 1.8s infinite ease-out;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-primaryLight selection:text-primary">
+
+  <!-- Presentation Header & Clickable 8-Screen Switcher Tabs -->
+  <div class="w-full max-w-6xl mx-auto px-4 pt-4 pb-3 flex flex-col items-center gap-3">
+    <div class="flex flex-wrap items-center justify-between w-full gap-2 glass-surface rounded-2xl px-4 py-2.5">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-primary text-white flex items-center justify-center shadow-sm">
+          <span class="material-icons-round text-lg">explore</span>
+        </div>
+        <div>
+          <span class="font-display font-bold text-sm text-textMain">Shirati Huduma</span>
+          <span class="hidden sm:inline-block text-xs text-textMuted ml-2">• 390×844 Interactive Prototype • Kiswahili</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 text-xs">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primaryLight text-primary font-semibold">
+          <span class="w-2 h-2 rounded-full bg-primary"></span>
+          Blue #1D5BD6
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-semibold">
+          <span class="w-2 h-2 rounded-full bg-whatsapp"></span>
+          WhatsApp #25D366
+        </span>
+      </div>
+    </div>
+
+    <!-- Clickable Page-Switcher Tabs (All 8 Screens) -->
+    <div id="screenSwitcher" class="w-full overflow-x-auto no-scrollbar flex items-center justify-start sm:justify-center gap-1.5 pb-1" role="tablist" aria-label="Badili Skrini">
+      <!-- Populated via JS -->
+    </div>
+  </div>
+
+  <!-- Main Centered Mobile Stage (390x844) -->
+  <main class="w-full flex justify-center items-start px-2 sm:px-4 pb-10">
+    <div id="phoneFrame" class="phone-frame">
+
+      <!-- Status Bar -->
+      <div class="h-10 px-6 flex items-center justify-between text-xs font-semibold text-textMain bg-white/80 backdrop-blur-md select-none shrink-0 border-b border-white/60 z-30">
+        <span>09:41</span>
+        <div class="w-24 h-5 bg-textMain rounded-full flex items-center justify-center">
+          <span class="w-2 h-2 rounded-full bg-primary mr-2"></span>
+          <span class="w-10 h-1.5 rounded-full bg-gray-700"></span>
+        </div>
+        <div class="flex items-center gap-1 text-textMain">
+          <span class="material-icons-round text-[14px]">signal_cellular_alt</span>
+          <span class="material-icons-round text-[14px]">wifi</span>
+          <span class="material-icons-round text-[15px] text-primary">battery_full</span>
+        </div>
+      </div>
+
+      <!-- Dynamic Screen Container -->
+      <div id="appContent" class="flex-1 flex flex-col overflow-hidden relative">
+        <!-- Active screen renders here -->
+      </div>
+
+      <!-- Frosted Glass Bottom Navigation Bar -->
+      <nav id="bottomNav" class="h-16 glass-nav px-2 flex items-center justify-around shrink-0 z-20" aria-label="Urambazaji wa Chini">
+        <!-- Populated via JS -->
+      </nav>
+
+      <!-- Toast Banner inside Phone Frame -->
+      <div id="toastBanner" class="pointer-events-none opacity-0 transition-all duration-200 absolute bottom-20 left-4 right-4 z-50 bg-textMain/95 backdrop-blur-md text-white text-xs font-medium px-3.5 py-2.5 rounded-2xl shadow-xl flex items-center gap-2 border border-white/15">
+        <span class="material-icons-round text-accent text-base shrink-0">notifications_active</span>
+        <span id="toastText" class="leading-snug">Ujumbe</span>
+      </div>
+
+      <!-- Confirmation Dialog Modal (Register Screen) -->
+      <div id="successModal" class="hidden absolute inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-5">
+        <div class="glass-surface bg-white/95 rounded-3xl p-6 w-full max-w-xs text-center shadow-2xl">
+          <div class="w-16 h-16 rounded-full bg-primaryLight text-primary flex items-center justify-center mx-auto mb-3">
+            <span class="material-icons-round text-4xl">check_circle</span>
+          </div>
+          <h3 class="font-display font-bold text-lg text-textMain">Asante! Ombi Limetumwa</h3>
+          <p class="text-xs text-textMuted mt-2 leading-relaxed">
+            Huduma yako imeongezwa kwenye orodha ya <strong class="text-textMain">Zisizoidhinishwa</strong> kwenye skrini ya Admin ikisubiri uhakiki.
+          </p>
+          <div class="mt-5 flex flex-col gap-2">
+            <button type="button" onclick="closeSuccessDialog('admin')" class="w-full h-11 rounded-xl bg-primary hover:bg-primaryDark text-white font-semibold text-xs transition cursor-pointer">
+              Angalia Kwenye Admin
+            </button>
+            <button type="button" onclick="closeSuccessDialog('home')" class="w-full h-10 rounded-xl bg-surfaceBg hover:bg-gray-200 text-textMain font-semibold text-xs transition cursor-pointer">
+              Rudi Nyumbani
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Delete Confirmation Modal (Admin Screen) -->
+      <div id="deleteModal" class="hidden absolute inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-5">
+        <div class="glass-surface bg-white/95 rounded-3xl p-5 w-full max-w-xs text-center shadow-2xl">
+          <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-3">
+            <span class="material-icons-round text-2xl">delete_forever</span>
+          </div>
+          <h3 class="font-display font-bold text-base text-textMain">Futa Huduma Hii?</h3>
+          <p id="deleteTargetName" class="text-xs text-textMuted mt-1.5 leading-relaxed">
+            Una uhakika unataka kuondoa huduma hii?
+          </p>
+          <div class="mt-4 flex items-center gap-2">
+            <button type="button" onclick="closeDeleteModal()" class="flex-1 h-10 rounded-xl bg-surfaceBg text-textMain font-semibold text-xs hover:bg-gray-200 transition cursor-pointer">
+              Ghairi
+            </button>
+            <button type="button" id="confirmDeleteBtn" class="flex-1 h-10 rounded-xl bg-red-600 text-white font-semibold text-xs hover:bg-red-700 transition cursor-pointer">
+              Futa Kabisa
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. STATE & SHIRATI DIRECTORY DATA
+    // =========================================================================
+
+    const CATEGORIES = [
+      { id: 'Afya', label: 'Afya', emoji: '🏥', icon: 'local_hospital', color: '#DC2626', bg: '#FEE2E2', count: 24 },
+      { id: 'Elimu', label: 'Elimu', emoji: '🏫', icon: 'school', color: '#1D5BD6', bg: '#E8F0FE', count: 18 },
+      { id: 'Fedha', label: 'Fedha', emoji: '🏦', icon: 'account_balance', color: '#0D9488', bg: '#CCFBF1', count: 20 },
+      { id: 'Serikali', label: 'Serikali', emoji: '🏛️', icon: 'domain', color: '#4F46E5', bg: '#E0E7FF', count: 26 },
+      { id: 'Malazi', label: 'Malazi', emoji: '🏨', icon: 'hotel', color: '#9333EA', bg: '#F3E8FF', count: 15 },
+      { id: 'Biashara', label: 'Biashara', emoji: '🛒', icon: 'shopping_cart', color: '#EA580C', bg: '#FFEDD5', count: 31 },
+      { id: 'Ufundi', label: 'Ufundi', emoji: '🔧', icon: 'build', color: '#D97706', bg: '#FEF3C7', count: 19 },
+      { id: 'Usafiri', label: 'Usafiri', emoji: '🚌', icon: 'directions_bus', color: '#0284C7', bg: '#E0F2FE', count: 16 },
+      { id: 'Ibada', label: 'Ibada', emoji: '🙏', icon: 'volunteer_activism', color: '#15803D', bg: '#DCFCE7', count: 14 },
+      { id: 'Nyingine', label: 'Nyingine', emoji: '✨', icon: 'auto_awesome', color: '#6B7280', bg: '#F3F4F6', count: 10 }
+    ];
+
+    let services = [
+      {
+        id: 'srv-1',
+        name: 'Zahanati ya Shirati',
+        category: 'Afya',
+        subType: 'Zahanati & Hospitali',
+        description: 'Huduma za afya ya msingi, maabara, kliniki ya mama na mtoto, chanjo, na dawa muhimu kwa wakazi wa Shirati masaa 24.',
+        street: 'Barabara ya Soko Kuu',
+        landmark: 'Karibu na Shule ya Msingi Shirati',
+        phone: '+255 754 210 112',
+        whatsapp: '255754210112',
+        hours: 'Jumatatu – Jumapili (Saa 24)',
+        owner: 'Dkt. Joseph A. Mwita',
+        role: 'Mganga Mkuu / Mmiliki',
+        approved: true,
+        isNew: true,
+        verified: true,
+        mapX: 54,
+        mapY: 42,
+        statusBadge: 'Wazi sasa'
+      },
+      {
+        id: 'srv-2',
+        name: 'Shirati Pharmacy & Medical Store',
+        category: 'Afya',
+        subType: 'Maduka ya Dawa',
+        description: 'Duka la dawa za binadamu, vifaa vya huduma ya kwanza, vipimo vya haraka, na ushauri wa mfamasia.',
+        street: 'Barabara ya Hospitali',
+        landmark: 'Mkono wa kulia kuelekea Soko la Shirati',
+        phone: '+255 683 451 920',
+        whatsapp: '255683451920',
+        hours: 'Jumatatu – Jumapili, 07:30 – 21:30',
+        owner: 'Mfam. Neema Paulo',
+        role: 'Mfamasia Mkuu',
+        approved: true,
+        isNew: true,
+        verified: true,
+        mapX: 34,
+        mapY: 36,
+        statusBadge: 'Wazi sasa'
+      },
+      {
+        id: 'srv-3',
+        name: 'Shule ya Msingi Shirati',
+        category: 'Elimu',
+        subType: 'Shule za Msingi',
+        description: 'Elimu bora kuanzia darasa la awali hadi la saba yenye mazingira rafiki, maktaba, na viwanja vya michezo.',
+        street: 'Mtaa wa Kabwana',
+        landmark: 'Karibu na Uwanja wa Shirati',
+        phone: '+255 762 441 908',
+        whatsapp: '255762441908',
+        hours: 'Jumatatu – Ijumaa, 07:30 – 15:30',
+        owner: 'Mwl. Grace Nyambura',
+        role: 'Mwalimu Mkuu',
+        approved: true,
+        isNew: true,
+        verified: true,
+        mapX: 46,
+        mapY: 64,
+        statusBadge: 'Jumatatu–Ijumaa'
+      },
+      {
+        id: 'srv-4',
+        name: 'Wakala wa Fedha Soko la Shirati',
+        category: 'Fedha',
+        subType: 'Mawakala wa Benki & Simu',
+        description: 'Huduma za M-Pesa, Airtel Money, Tigo Pesa, CRDB na NMB wakala kwa haraka na usalama.',
+        street: 'Barabara ya Soko Kuu',
+        landmark: 'Ndani ya Soko la Shirati',
+        phone: '+255 784 559 301',
+        whatsapp: '255784559301',
+        hours: 'Jumatatu – Jumapili, 07:00 – 20:30',
+        owner: 'Amina Hassan',
+        role: 'Msimamizi wa Wakala',
+        approved: true,
+        isNew: true,
+        verified: true,
+        mapX: 62,
+        mapY: 54,
+        statusBadge: 'Wazi · 07–20:30'
+      },
+      {
+        id: 'srv-5',
+        name: 'Shirati Lakeside Lodge',
+        category: 'Malazi',
+        subType: 'Lodge & Nyumba za Wageni',
+        description: 'Vyumba safi na tulivu, chakula kizuri, na mandhari ya kuvutia kuelekea Ziwa Victoria.',
+        street: 'Mtaa wa Kabwana',
+        landmark: 'Dakika 5 kutoka Mwalo wa Shirati',
+        phone: '+255 713 880 412',
+        whatsapp: '255713880412',
+        hours: 'Wazi Masaa 24',
+        owner: 'Peter Marwa',
+        role: 'Mkurugenzi wa Lodge',
+        approved: true,
+        isNew: true,
+        verified: true,
+        mapX: 74,
+        mapY: 66,
+        statusBadge: 'Vyumba Vipo'
+      },
+      {
+        id: 'srv-6',
+        name: 'Duka la Vifaa Ujenzi Shirati',
+        category: 'Biashara',
+        subType: 'Vifaa vya Ujenzi',
+        description: 'Saruji, nondo, mabati, rangi, misumari, na vifaa vya bomba kwa bei ya jumla na rejareja.',
+        street: 'Barabara ya Soko Kuu',
+        landmark: 'Karibu na Soko la Shirati',
+        phone: '+255 758 902 664',
+        whatsapp: '255758902664',
+        hours: 'Jumatatu – Jumamosi, 07:30 – 18:30',
+        owner: 'Baraka Chacha',
+        role: 'Mmiliki wa Duka',
+        approved: true,
+        isNew: false,
+        verified: true,
+        mapX: 38,
+        mapY: 58,
+        statusBadge: 'Wazi sasa'
+      },
+      {
+        id: 'srv-7',
+        name: 'Gereji ya Ufundi Kabwana',
+        category: 'Ufundi',
+        subType: 'Magari & Pikipiki',
+        description: 'Matengenezo ya magari, pikipiki, bajaji, uchomeleaji, na mfumo wa umeme.',
+        street: 'Mtaa wa Kabwana',
+        landmark: 'Karibu na Karakana ya Zamani',
+        phone: '+255 767 319 775',
+        whatsapp: '255767319775',
+        hours: 'Jumatatu – Jumamosi, 08:00 – 18:00',
+        owner: 'Salum Omary',
+        role: 'Fundi Mkuu',
+        approved: true,
+        isNew: false,
+        verified: true,
+        mapX: 52,
+        mapY: 74,
+        statusBadge: 'Wazi · 08–18'
+      },
+      {
+        id: 'srv-8',
+        name: 'Ofisi ya Kata ya Shirati',
+        category: 'Serikali',
+        subType: 'Huduma za Kata',
+        description: 'Barua za utambulisho, huduma za utawala wa kata, na uratibu wa miradi ya jamii.',
+        street: 'Barabara ya Hospitali',
+        landmark: 'Karibu na Kituo cha Polisi Shirati',
+        phone: '+255 282 620 105',
+        whatsapp: '255754210999',
+        hours: 'Jumatatu – Ijumaa, 08:00 – 15:30',
+        owner: 'Joyce Kilonzo',
+        role: 'Afisa Mtendaji wa Kata',
+        approved: true,
+        isNew: false,
+        verified: true,
+        mapX: 25,
+        mapY: 28,
+        statusBadge: 'Saa za Ofisi'
+      },
+      {
+        id: 'srv-9',
+        name: 'Stendi Kuu & Bodaboda Shirati',
+        category: 'Usafiri',
+        subType: 'Mabasi & Bodaboda',
+        description: 'Usafiri wa mabasi ya kwenda Tarime, Musoma, na vijiji jirani pamoja na bodaboda.',
+        street: 'Barabara ya Soko Kuu',
+        landmark: 'Mbele ya Soko la Shirati',
+        phone: '+255 742 118 530',
+        whatsapp: '255742118530',
+        hours: 'Jumatatu – Jumapili, 05:30 – 21:00',
+        owner: 'Emmanuel Mgaya',
+        role: 'Katibu wa Stendi',
+        approved: true,
+        isNew: false,
+        verified: true,
+        mapX: 66,
+        mapY: 46,
+        statusBadge: 'Safari Zipo'
+      },
+      // Pending items for Admin screen
+      {
+        id: 'srv-10',
+        name: 'Maabara ya Afya Baraka',
+        category: 'Afya',
+        subType: 'Maabara',
+        description: 'Vipimo vya malaria, damu, mkojo, na uchunguzi wa awali wa kiafya.',
+        street: 'Barabara ya Hospitali',
+        landmark: 'Jirani na Zahanati ya Shirati',
+        phone: '+255 755 601 220',
+        whatsapp: '255755601220',
+        hours: 'Jumatatu – Jumamosi, 07:30 – 19:00',
+        owner: 'Dkt. Daniel Ochieng',
+        role: 'Mmiliki / Mtaalamu wa Maabara',
+        approved: false,
+        isNew: false,
+        verified: false,
+        mapX: 42,
+        mapY: 36,
+        statusBadge: 'Inasubiri'
+      },
+      {
+        id: 'srv-11',
+        name: 'Shirati Stationery & Printing',
+        category: 'Biashara',
+        subType: 'Stationery',
+        description: 'Kuchapa nyaraka, fotokopi, ku-scan, na vifaa vya shule.',
+        street: 'Barabara ya Soko Kuu',
+        landmark: 'Nyuma ya Soko la Shirati',
+        phone: '+255 789 412 889',
+        whatsapp: '255789412889',
+        hours: 'Jumatatu – Jumamosi, 08:00 – 19:00',
+        owner: 'Kelvin Justine',
+        role: 'Mkurugenzi',
+        approved: false,
+        isNew: false,
+        verified: false,
+        mapX: 58,
+        mapY: 50,
+        statusBadge: 'Inasubiri'
+      }
+    ];
+
+    const appState = {
+      currentScreen: 'home', // 'home' | 'category' | 'detail' | 'search' | 'map' | 'navigation' | 'register' | 'admin'
+      previousScreen: 'home',
+      selectedCategory: 'Afya',
+      selectedSubFilter: 'Zote',
+      selectedServiceId: 'srv-1',
+      selectedMapServiceId: 'srv-1',
+      searchQuery: '',
+      searchCategoryFilter: 'Zote',
+      categoryLocalSearch: '',
+      adminTab: 'pending', // 'pending' | 'approved'
+      notifOpen: false,
+      userLocationActive: true,
+      registerForm: {
+        name: '',
+        category: 'Afya',
+        description: '',
+        street: '',
+        landmark: '',
+        phone: '',
+        whatsapp: '',
+        hours: '',
+        owner: '',
+        role: '',
+        locationCaptured: false,
+        consent: false
+      }
+    };
+
+    const SCREEN_TABS = [
+      { id: 'home', label: '1. Nyumbani' },
+      { id: 'category', label: '2. Kategoria' },
+      { id: 'detail', label: '3. Maelezo' },
+      { id: 'search', label: '4. Tafuta' },
+      { id: 'map', label: '5. Ramani' },
+      { id: 'navigation', label: '6. Navigation' },
+      { id: 'register', label: '7. Sajili' },
+      { id: 'admin', label: '8. Admin' }
+    ];
+
+    // =========================================================================
+    // 2. HELPERS & REUSABLE BUTTONS
+    // =========================================================================
+
+    function getCategoryMeta(catName) {
+      return CATEGORIES.find(c => c.id === catName) || CATEGORIES[CATEGORIES.length - 1];
+    }
+
+    function getServiceById(id) {
+      return services.find(s => s.id === id) || services[0];
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toastBanner');
+      const toastText = document.getElementById('toastText');
+      toastText.textContent = message;
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      toast.classList.add('opacity-100');
+
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 2500);
+    }
+
+    function navigateTo(screen, options = {}) {
+      appState.notifOpen = false;
+      if (screen !== appState.currentScreen) {
+        appState.previousScreen = appState.currentScreen;
+      }
+      if (options.category) {
+        appState.selectedCategory = options.category;
+        appState.selectedSubFilter = 'Zote';
+        appState.categoryLocalSearch = '';
+      }
+      if (options.serviceId) {
+        appState.selectedServiceId = options.serviceId;
+        appState.selectedMapServiceId = options.serviceId;
+      }
+      appState.currentScreen = screen;
+      renderAll();
+
+      if (screen === 'search') {
+        setTimeout(() => {
+          const input = document.getElementById('globalSearchInput');
+          if (input) input.focus();
+        }, 50);
+      }
+    }
+
+    function goBack() {
+      const target = appState.previousScreen && appState.previousScreen !== appState.currentScreen
+        ? appState.previousScreen
+        : 'home';
+      navigateTo(target);
+    }
+
+    function triggerCall(phone, name) {
+      showToast(`Inapiga simu: ${name} (${phone})`);
+    }
+
+    function triggerWhatsApp(whatsapp, name) {
+      showToast(`Inafungua WhatsApp: ${name} (+${whatsapp})`);
+    }
+
+    function triggerNikoWapi() {
+      appState.userLocationActive = true;
+      showToast('Niko Wapi: Barabara ya Hospitali, Shirati');
+      if (appState.currentScreen === 'map' || appState.currentScreen === 'navigation') {
+        renderAppContent();
+      }
+    }
+
+    function renderServiceCard(srv) {
+      const cat = getCategoryMeta(srv.category);
+      const safeName = srv.name.replace(/'/g, "\\'");
+      return `
+        <article class="bg-white rounded-2xl p-3.5 shadow-m3Card border border-slate-100 hover:border-primary/30 transition">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold" style="background:${cat.bg};color:${cat.color}">
+              <span>${cat.emoji}</span>
+              <span>${cat.label}</span>
+            </span>
+            <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-primary">
+              ${srv.verified ? '<span class="material-icons-round text-[14px] text-primary">verified</span>' : ''}
+              <span>${srv.statusBadge}</span>
+            </span>
+          </div>
+
+          <div onclick="navigateTo('detail', { serviceId: '${srv.id}' })" class="cursor-pointer group">
+            <h3 class="font-display font-bold text-[15px] text-textMain group-hover:text-primary transition leading-snug">
+              ${srv.name}
+            </h3>
+            <p class="text-xs text-textMuted mt-1 flex items-start gap-1">
+              <span class="material-icons-round text-[14px] text-primary shrink-0 mt-0.5">location_on</span>
+              <span><strong class="text-textMain font-medium">${srv.street}</strong> • ${srv.landmark}</span>
+            </p>
+            <p class="text-xs text-textMain mt-1.5 flex items-center gap-1 font-medium">
+              <span class="material-icons-round text-[14px] text-textMuted">call</span>
+              <span>${srv.phone}</span>
+            </p>
+          </div>
+
+          <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center gap-2">
+            <button type="button" onclick="triggerCall('${srv.phone}', '${safeName}')" class="flex-1 h-9 rounded-xl bg-primary hover:bg-primaryDark text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer shadow-2xs">
+              <span class="material-icons-round text-[15px]">call</span>
+              <span>Piga Simu</span>
+            </button>
+            <button type="button" onclick="triggerWhatsApp('${srv.whatsapp}', '${safeName}')" class="flex-1 h-9 rounded-xl bg-whatsapp hover:bg-whatsappDark text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer shadow-2xs">
+              <span class="material-icons-round text-[15px] text-white">chat</span>
+              <span>WhatsApp</span>
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    // Shared SVG Map of Shirati (used in Ramani and Navigation screens)
+    function renderShiratiSvgMap(showRoute = false, activeServiceId = 'srv-1') {
+      const approved = services.filter(s => s.approved);
+      return `
+        <svg viewBox="0 0 390 760" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg" aria-label="Ramani ya Shirati">
+          <defs>
+            <linearGradient id="lakeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#CBE7FB" />
+              <stop offset="100%" stop-color="#AED9F7" />
+            </linearGradient>
+          </defs>
+
+          <!-- Land base -->
+          <rect width="390" height="760" fill="#EDF3F9" />
+          <!-- Soft green parks / fields -->
+          <path d="M22,120 Q85,90 120,165 Q95,235 28,220 Z" fill="#DCF2E4" opacity="0.85" />
+          <path d="M250,150 Q340,130 365,245 Q300,285 245,230 Z" fill="#DCF2E4" opacity="0.7" />
+          <path d="M40,480 Q115,460 135,565 Q75,620 28,570 Z" fill="#DCF2E4" opacity="0.65" />
+
+          <!-- Lake Victoria edge on east/south-east -->
+          <path d="M325,0 Q300,140 348,290 Q315,450 355,610 Q320,695 290,760 L390,760 L390,0 Z" fill="url(#lakeGrad)" />
+
+          <!-- Secondary city blocks -->
+          <g stroke="#DCE5F0" stroke-width="5" fill="none" stroke-linecap="round">
+            <line x1="0" y1="190" x2="330" y2="190" />
+            <line x1="0" y1="330" x2="340" y2="330" />
+            <line x1="0" y1="455" x2="335" y2="455" />
+            <line x1="0" y1="590" x2="330" y2="590" />
+            <line x1="92" y1="0" x2="92" y2="760" />
+            <line x1="192" y1="0" x2="192" y2="760" />
+            <line x1="278" y1="0" x2="278" y2="760" />
+          </g>
+
+          <!-- Main Shirati Roads -->
+          <g stroke="#CBD5E1" stroke-width="14" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M0,268 L332,268" />
+            <path d="M210,70 L210,720" />
+            <path d="M55,412 L332,412" />
+            <path d="M150,268 L150,650" />
+          </g>
+          <g stroke="#FFFFFF" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M0,268 L332,268" />
+            <path d="M210,70 L210,720" />
+            <path d="M55,412 L332,412" />
+            <path d="M150,268 L150,650" />
+          </g>
+
+          <!-- Active Turn-by-Turn Bold Blue Route Line (#1D5BD6) -->
+          ${showRoute ? `
+            <path d="M88,268 L210,268 L210,320" stroke="#93C5FD" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.6" />
+            <path d="M88,268 L210,268 L210,320" stroke="#1D5BD6" stroke-width="7.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+            <!-- Turn arrow indicator -->
+            <circle cx="210" cy="268" r="9" fill="#FFFFFF" stroke="#1D5BD6" stroke-width="3.5" />
+          ` : ''}
+
+          <!-- Road & Landmark Labels -->
+          <text x="16" y="256" font-family="Inter, sans-serif" font-size="10.5" font-weight="700" fill="#334155">Barabara ya Hospitali</text>
+          <text x="220" y="228" font-family="Inter, sans-serif" font-size="10.5" font-weight="700" fill="#334155">Barabara ya Soko Kuu</text>
+          <text x="72" y="518" font-family="Inter, sans-serif" font-size="10.5" font-weight="700" fill="#334155">Mtaa wa Kabwana</text>
+
+          <!-- Soko la Shirati landmark pill -->
+          <g transform="translate(226, 396)">
+            <rect x="0" y="0" width="96" height="22" rx="11" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1" />
+            <text x="48" y="14.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#1A1A1A">🛒 Soko la Shirati</text>
+          </g>
+
+          <text x="334" y="510" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#0369A1" transform="rotate(90 334 510)">Ziwa Victoria</text>
+        </svg>
+
+        <!-- HTML Overlay Markers -->
+        ${!showRoute ? approved.map(srv => {
+          const cat = getCategoryMeta(srv.category);
+          const isSelected = srv.id === activeServiceId;
+          return `
+            <button
+              type="button"
+              onclick="selectMapMarker('${srv.id}')"
+              aria-label="${srv.name}"
+              class="pin-marker absolute z-10 cursor-pointer ${isSelected ? 'active' : ''}"
+              style="left:${srv.mapX}%;top:${srv.mapY}%"
+            >
+              <div class="flex flex-col items-center">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shadow-sm mb-1 whitespace-nowrap ${
+                  isSelected ? 'bg-primary text-white' : 'bg-white/95 text-textMain border border-slate-200'
+                }">${srv.name.split(' ')[0]}</span>
+                <div class="w-9 h-9 rounded-full flex items-center justify-center shadow-md border-2 ${
+                  isSelected ? 'bg-primary text-white border-white' : 'bg-white text-textMain border-primary/70'
+                }">
+                  <span class="text-sm">${cat.emoji}</span>
+                </div>
+              </div>
+            </button>
+          `;
+        }).join('') : `
+          <!-- Destination Marker: Zahanati ya Shirati -->
+          <div class="pin-marker active absolute z-20" style="left:54%;top:42%">
+            <div class="flex flex-col items-center">
+              <span class="px-2.5 py-0.5 rounded-full bg-primary text-white text-[10px] font-bold shadow-md mb-1 whitespace-nowrap">
+                Zahanati ya Shirati
+              </span>
+              <div class="w-10 h-10 rounded-full bg-primary text-white border-2 border-white shadow-lg flex items-center justify-center text-base">
+                🏥
+              </div>
+            </div>
+          </div>
+        `}
+
+        <!-- User Dot on Barabara ya Hospitali -->
+        ${(appState.userLocationActive || showRoute) ? `
+          <div class="absolute z-20 pulse-dot" style="left:${showRoute ? '22.5%' : '26%'};top:35.2%;transform:translate(-50%,-50%)">
+            <div class="w-4 h-4 rounded-full bg-primary border-2 border-white shadow-md"></div>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    // =========================================================================
+    // 3. ALL 8 SCREENS
+    // =========================================================================
+
+    function renderHomeScreen() {
+      const approvedServices = services.filter(s => s.approved);
+      const newServices = approvedServices.filter(s => s.isNew).slice(0, 5);
+      const pendingCount = services.filter(s => !s.approved).length;
+
+      return `
+        <div class="screen-scroll pb-6 relative">
+          <!-- AppBar -->
+          <header class="sticky top-0 z-20 h-14 px-4 glass-surface border-x-0 border-t-0 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-xl bg-primary text-white flex items-center justify-center shadow-sm">
+                <span class="material-icons-round text-lg">explore</span>
+              </div>
+              <span class="font-display font-extrabold text-[17px] text-primary tracking-tight">Shirati Huduma</span>
+            </div>
+
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="navigateTo('search')" aria-label="Tafuta" class="w-10 h-10 rounded-full hover:bg-white/80 flex items-center justify-center text-textMain transition cursor-pointer">
+                <span class="material-icons-round text-[21px]">search</span>
+              </button>
+              <button type="button" onclick="toggleNotifications()" aria-label="Taarifa" class="relative w-10 h-10 rounded-full hover:bg-white/80 flex items-center justify-center text-textMain transition cursor-pointer">
+                <span class="material-icons-round text-[21px]">notifications_none</span>
+                <span class="w-2.5 h-2.5 rounded-full bg-accent border-2 border-white absolute top-2 right-2"></span>
+              </button>
+            </div>
+          </header>
+
+          <!-- Notification Sheet -->
+          ${appState.notifOpen ? `
+            <div class="mx-4 mt-2 glass-surface rounded-2xl p-3.5 z-30 relative">
+              <div class="flex items-center justify-between pb-2 border-b border-slate-200/70">
+                <span class="font-display font-bold text-xs text-textMain">Taarifa Mpya Shirati</span>
+                <button type="button" onclick="toggleNotifications()" class="text-xs text-primary font-semibold cursor-pointer">Funga</button>
+              </div>
+              <ul class="mt-2 space-y-2 text-xs">
+                <li class="flex items-start gap-2">
+                  <span class="material-icons-round text-primary text-sm mt-0.5">verified</span>
+                  <span class="text-textMain">Huduma mpya <strong>5</strong> zimeidhinishwa karibu na Soko la Shirati.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="material-icons-round text-accent text-sm mt-0.5">admin_panel_settings</span>
+                  <button type="button" onclick="navigateTo('admin')" class="text-left text-primary font-semibold hover:underline cursor-pointer">
+                    Maombi ${pendingCount} yanasubiri kwenye Admin →
+                  </button>
+                </li>
+              </ul>
+            </div>
+          ` : ''}
+
+          <!-- Deep Blue Hero Banner -->
+          <section class="px-4 pt-3">
+            <div class="rounded-3xl bg-gradient-to-br from-primary via-[#1850C2] to-primaryDark text-white p-4 shadow-m3Float relative overflow-hidden">
+              <div class="absolute -right-8 -bottom-8 w-32 h-32 rounded-full bg-white/10"></div>
+              <div class="absolute right-8 -top-8 w-20 h-20 rounded-full bg-accent/25"></div>
+
+              <div class="flex items-start justify-between gap-2 mb-2 relative z-10">
+                <div>
+                  <h1 class="font-display font-extrabold text-[23px] leading-tight">Karibu Shirati</h1>
+                  <p class="text-xs text-blue-100 mt-0.5">Huduma zote mahali pamoja</p>
+                </div>
+                <span class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-accent text-textMain text-[10px] font-bold shadow-xs">
+                  <span class="material-icons-round text-[12px]">location_on</span>
+                  Shirati, Mara
+                </span>
+              </div>
+
+              <!-- Clickable Frosted Search Bar -->
+              <button type="button" onclick="navigateTo('search')" class="mt-3 w-full h-11 rounded-2xl bg-white/90 backdrop-blur-md text-textMain px-3.5 flex items-center justify-between text-xs shadow-sm hover:bg-white transition cursor-pointer relative z-10 border border-white">
+                <span class="flex items-center gap-2 text-textMuted">
+                  <span class="material-icons-round text-primary text-lg">search</span>
+                  <span>Tafuta huduma, mtaa au biashara...</span>
+                </span>
+                <span class="material-icons-round text-primary text-base">tune</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- 2-Column Grid of 10 Categories -->
+          <section class="px-4 pt-5">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="font-display font-bold text-base text-textMain">Kategoria za Huduma</h2>
+              <button type="button" onclick="navigateTo('search')" class="text-xs font-semibold text-primary hover:underline cursor-pointer">Ona zote</button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              ${CATEGORIES.map(cat => `
+                <button type="button" onclick="navigateTo('category', { category: '${cat.id}' })" class="bg-white rounded-2xl p-3 shadow-m3Card border border-slate-100 hover:border-primary/40 flex items-center gap-2.5 text-left transition active:scale-[0.98] cursor-pointer">
+                  <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-lg" style="background:${cat.bg};color:${cat.color}">
+                    <span>${cat.emoji}</span>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="font-display font-bold text-[13.5px] text-textMain truncate">${cat.label}</div>
+                    <div class="text-[11px] text-textMuted">${cat.count} huduma</div>
+                  </div>
+                </button>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- Horizontal "Huduma Mpya" Cards -->
+          <section class="pt-5">
+            <div class="px-4 flex items-center justify-between mb-3">
+              <h2 class="font-display font-bold text-base text-textMain">Huduma Mpya</h2>
+              <button type="button" onclick="navigateTo('map')" class="text-xs font-semibold text-primary hover:underline cursor-pointer">Kwenye ramani</button>
+            </div>
+
+            <div class="flex gap-3 overflow-x-auto no-scrollbar px-4 pb-1">
+              ${newServices.map(srv => {
+                const cat = getCategoryMeta(srv.category);
+                const safeName = srv.name.replace(/'/g, "\\'");
+                return `
+                  <article class="w-64 shrink-0 bg-white rounded-2xl p-3 shadow-m3Card border border-slate-100 flex flex-col justify-between">
+                    <div onclick="navigateTo('detail', { serviceId: '${srv.id}' })" class="cursor-pointer">
+                      <div class="h-24 rounded-xl mb-2.5 p-3 flex flex-col justify-between relative overflow-hidden" style="background:${cat.bg}">
+                        <div class="flex items-center justify-between">
+                          <span class="px-2 py-0.5 rounded-full bg-white/95 text-[10px] font-bold" style="color:${cat.color}">${cat.label.toUpperCase()}</span>
+                          <span class="text-xl">${cat.emoji}</span>
+                        </div>
+                        <span class="text-[11px] font-semibold text-textMain truncate">${srv.street}</span>
+                      </div>
+                      <h3 class="font-display font-bold text-sm text-textMain truncate">${srv.name}</h3>
+                      <p class="text-[11px] text-textMuted mt-0.5 truncate">${srv.landmark}</p>
+                    </div>
+
+                    <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center gap-1.5">
+                      <button type="button" onclick="triggerCall('${srv.phone}', '${safeName}')" class="flex-1 h-8 rounded-lg bg-primary text-white text-[11px] font-semibold flex items-center justify-center gap-1 cursor-pointer">
+                        <span class="material-icons-round text-[13px]">call</span>
+                        <span>Piga Simu</span>
+                      </button>
+                      <button type="button" onclick="triggerWhatsApp('${srv.whatsapp}', '${safeName}')" class="flex-1 h-8 rounded-lg bg-whatsapp text-white text-[11px] font-semibold flex items-center justify-center gap-1 cursor-pointer">
+                        <span class="material-icons-round text-[13px] text-white">chat</span>
+                        <span>WhatsApp</span>
+                      </button>
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderCategoryScreen() {
+      const cat = getCategoryMeta(appState.selectedCategory);
+      const q = appState.categoryLocalSearch.trim().toLowerCase();
+      const catServices = services.filter(s => s.approved && s.category === cat.id);
+      const subPills = ['Zote', ...new Set(catServices.map(s => s.subType).filter(Boolean))];
+
+      const filtered = catServices.filter(s => {
+        if (appState.selectedSubFilter !== 'Zote' && s.subType !== appState.selectedSubFilter) return false;
+        if (!q) return true;
+        return (
+          s.name.toLowerCase().includes(q) ||
+          s.street.toLowerCase().includes(q) ||
+          s.landmark.toLowerCase().includes(q)
+        );
+      });
+
+      return `
+        <div class="flex flex-col h-full">
+          <!-- AppBar -->
+          <header class="h-14 px-3 bg-white border-b border-slate-200/70 flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="goBack()" aria-label="Rudi nyuma" class="w-9 h-9 rounded-xl bg-surfaceBg hover:bg-slate-200 flex items-center justify-center text-textMain cursor-pointer">
+                <span class="material-icons-round text-lg">arrow_back</span>
+              </button>
+              <div>
+                <h1 class="font-display font-bold text-base text-textMain leading-tight">${cat.label} ${cat.emoji}</h1>
+                <p class="text-[11px] text-textMuted">Huduma za ${cat.label} Shirati</p>
+              </div>
+            </div>
+            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-primaryLight text-primary">
+              ${filtered.length} zilizopo
+            </span>
+          </header>
+
+          <!-- Compact Frosted Search Bar & Filter Pills -->
+          <div class="px-4 py-2.5 space-y-2 shrink-0">
+            <div class="h-11 rounded-2xl glass-surface px-3.5 flex items-center gap-2">
+              <span class="material-icons-round text-primary text-lg">search</span>
+              <input
+                type="text"
+                value="${appState.categoryLocalSearch}"
+                oninput="updateCategorySearch(this.value)"
+                placeholder="Tafuta ndani ya ${cat.label}..."
+                class="flex-1 text-xs text-textMain placeholder:text-textMuted focus:outline-none bg-transparent"
+              />
+              ${appState.categoryLocalSearch ? `
+                <button type="button" onclick="updateCategorySearch('')" class="text-textMuted hover:text-textMain cursor-pointer">
+                  <span class="material-icons-round text-base">close</span>
+                </button>
+              ` : ''}
+            </div>
+
+            ${subPills.length > 1 ? `
+              <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                ${subPills.map(pill => {
+                  const active = appState.selectedSubFilter === pill;
+                  return `
+                    <button type="button" onclick="selectSubFilter('${pill}')" class="shrink-0 h-7 px-3 rounded-full text-[11px] font-semibold transition cursor-pointer ${
+                      active ? 'bg-primary text-white shadow-2xs' : 'bg-white text-textMain border border-slate-200'
+                    }">
+                      ${pill}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- Service Cards or Empty State -->
+          <div class="screen-scroll px-4 pb-5 space-y-3">
+            ${filtered.length > 0 ? filtered.map(srv => renderServiceCard(srv)).join('') : `
+              <div class="bg-white rounded-3xl p-7 text-center shadow-m3Card border border-slate-100 mt-4">
+                <div class="w-14 h-14 rounded-2xl bg-primaryLight text-primary flex items-center justify-center mx-auto mb-3">
+                  <span class="material-icons-round text-3xl">storefront</span>
+                </div>
+                <h2 class="font-display font-bold text-base text-textMain">Hakuna huduma bado</h2>
+                <p class="text-xs text-textMuted mt-1.5 leading-relaxed">
+                  Hakuna huduma iliyopatikana kwenye kategoria ya ${cat.label}. Kuwa wa kwanza kuisajili Shirati.
+                </p>
+                <button type="button" onclick="navigateTo('register')" class="mt-4 h-11 px-5 rounded-xl bg-primary hover:bg-primaryDark text-white text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer shadow-sm">
+                  <span class="material-icons-round text-base">add_circle_outline</span>
+                  <span>Sajili Huduma</span>
+                </button>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDetailScreen() {
+      const srv = getServiceById(appState.selectedServiceId);
+      const cat = getCategoryMeta(srv.category);
+      const safeName = srv.name.replace(/'/g, "\\'");
+
+      return `
+        <div class="flex flex-col h-full relative">
+          <div class="screen-scroll pb-24">
+            <!-- Top Banner + Back Button -->
+            <div class="relative h-52 w-full flex flex-col justify-between p-4" style="background: linear-gradient(135deg, ${cat.bg} 0%, #E8F0FE 100%)">
+              <div class="flex items-center justify-between z-10">
+                <button type="button" onclick="goBack()" aria-label="Rudi" class="w-10 h-10 rounded-full glass-surface text-textMain flex items-center justify-center hover:bg-white transition cursor-pointer">
+                  <span class="material-icons-round">arrow_back</span>
+                </button>
+                <button type="button" onclick="navigateTo('navigation', { serviceId: '${srv.id}' })" class="px-3 py-1.5 rounded-full glass-surface text-xs font-bold text-primary flex items-center gap-1 cursor-pointer">
+                  <span class="material-icons-round text-sm">navigation</span>
+                  <span>Anza Safari</span>
+                </button>
+              </div>
+
+              <div class="flex items-end justify-between z-10">
+                <div class="glass-surface px-3 py-1.5 rounded-xl">
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-primary">${cat.label}</div>
+                  <div class="text-xs font-bold text-textMain">${srv.street}</div>
+                </div>
+                <div class="w-14 h-14 rounded-2xl glass-surface flex items-center justify-center text-3xl">
+                  ${cat.emoji}
+                </div>
+              </div>
+            </div>
+
+            <!-- Details Content -->
+            <div class="px-4 pt-4 space-y-3.5">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold" style="background:${cat.bg};color:${cat.color}">
+                    <span>${cat.emoji}</span>
+                    <span>${cat.label}</span>
+                  </span>
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primaryLight text-primary text-xs font-semibold">
+                    <span class="material-icons-round text-xs">verified</span>
+                    <span>Imethibitishwa</span>
+                  </span>
+                </div>
+                <h1 class="font-display font-extrabold text-xl text-textMain mt-2 leading-snug">${srv.name}</h1>
+                <p class="text-sm text-textMain/85 mt-1.5 leading-relaxed">${srv.description}</p>
+              </div>
+
+              <!-- Info Card: Mtaa, Landmark, Hours, Phone -->
+              <div class="bg-white rounded-2xl p-4 shadow-m3Card border border-slate-100 space-y-2.5 text-xs">
+                <div class="flex items-start gap-2.5">
+                  <span class="material-icons-round text-primary text-lg shrink-0">location_on</span>
+                  <div>
+                    <div class="text-textMuted">Mtaa</div>
+                    <div class="font-bold text-textMain text-sm">${srv.street}</div>
+                  </div>
+                </div>
+                <div class="flex items-start gap-2.5">
+                  <span class="material-icons-round text-accent text-lg shrink-0">place</span>
+                  <div>
+                    <div class="text-textMuted">Alama ya karibu</div>
+                    <div class="font-semibold text-textMain">${srv.landmark}</div>
+                  </div>
+                </div>
+                <div class="flex items-start gap-2.5">
+                  <span class="material-icons-round text-textMuted text-lg shrink-0">schedule</span>
+                  <div>
+                    <div class="text-textMuted">Saa za kazi</div>
+                    <div class="font-semibold text-textMain">${srv.hours}</div>
+                  </div>
+                </div>
+                <div class="flex items-start gap-2.5">
+                  <span class="material-icons-round text-primary text-lg shrink-0">call</span>
+                  <div>
+                    <div class="text-textMuted">Simu</div>
+                    <div class="font-bold text-textMain">${srv.phone}</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Owner Name & Role Card -->
+              <div class="bg-white rounded-2xl p-3.5 shadow-m3Card border border-slate-100 flex items-center gap-3">
+                <div class="w-11 h-11 rounded-full bg-primaryLight text-primary flex items-center justify-center shrink-0 font-display font-bold text-sm">
+                  ${srv.owner.split(' ').slice(0, 2).map(w => w[0]).join('')}
+                </div>
+                <div class="min-w-0">
+                  <div class="text-[11px] text-textMuted">Mmiliki / Msimamizi</div>
+                  <div class="font-display font-bold text-sm text-textMain truncate">${srv.owner}</div>
+                  <div class="text-xs text-primary font-semibold truncate">${srv.role}</div>
+                </div>
+              </div>
+
+              <!-- Clickable Mini Map opening Map or Navigation -->
+              <div class="bg-white rounded-2xl p-2.5 shadow-m3Card border border-slate-100 space-y-2">
+                <div onclick="navigateTo('map', { serviceId: '${srv.id}' })" class="h-32 rounded-xl relative overflow-hidden cursor-pointer border border-slate-200/70">
+                  ${renderShiratiSvgMap(true, srv.id)}
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="navigateTo('map', { serviceId: '${srv.id}' })" class="flex-1 h-8 rounded-lg bg-surfaceBg text-textMain text-xs font-semibold hover:bg-slate-200 transition cursor-pointer">
+                    Fungua Ramani
+                  </button>
+                  <button type="button" onclick="navigateTo('navigation', { serviceId: '${srv.id}' })" class="flex-1 h-8 rounded-lg bg-primaryLight text-primary text-xs font-bold hover:bg-primary hover:text-white transition cursor-pointer">
+                    Anza Safari →
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sticky Frosted Glass Bottom Bar -->
+          <div class="glass-nav px-3.5 py-2.5 flex items-center gap-2 z-20 shrink-0">
+            <button type="button" onclick="triggerCall('${srv.phone}', '${safeName}')" class="flex-1 h-11 rounded-xl bg-primary hover:bg-primaryDark text-white text-xs font-semibold flex items-center justify-center gap-1 transition cursor-pointer shadow-sm">
+              <span class="material-icons-round text-base">call</span>
+              <span>Piga Simu</span>
+            </button>
+            <button type="button" onclick="triggerWhatsApp('${srv.whatsapp}', '${safeName}')" class="flex-1 h-11 rounded-xl bg-whatsapp hover:bg-whatsappDark text-white text-xs font-semibold flex items-center justify-center gap-1 transition cursor-pointer shadow-sm">
+              <span class="material-icons-round text-base text-white">chat</span>
+              <span>WhatsApp</span>
+            </button>
+            <button type="button" onclick="navigateTo('map', { serviceId: '${srv.id}' })" class="h-11 px-3.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-textMain text-xs font-semibold flex items-center justify-center gap-1 transition cursor-pointer">
+              <span class="material-icons-round text-base text-primary">map</span>
+              <span>Ramani</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSearchScreen() {
+      const q = appState.searchQuery.trim().toLowerCase();
+      const activeCat = appState.searchCategoryFilter;
+
+      const results = services.filter(s => {
+        if (!s.approved) return false;
+        if (activeCat !== 'Zote' && s.category !== activeCat) return false;
+        if (!q) return true;
+        return (
+          s.name.toLowerCase().includes(q) ||
+          s.category.toLowerCase().includes(q) ||
+          s.street.toLowerCase().includes(q) ||
+          s.landmark.toLowerCase().includes(q)
+        );
+      });
+
+      return `
+        <div class="flex flex-col h-full">
+          <!-- Autofocus Frosted Search Header -->
+          <div class="px-4 pt-3 pb-2 glass-surface border-x-0 border-t-0 shrink-0">
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="navigateTo('home')" aria-label="Nyumbani" class="w-9 h-9 rounded-xl bg-white hover:bg-slate-100 flex items-center justify-center text-textMain cursor-pointer shrink-0 border border-slate-200/70">
+                <span class="material-icons-round text-lg">arrow_back</span>
+              </button>
+              <div class="flex-1 h-12 rounded-2xl bg-white border border-primary/35 px-3.5 flex items-center gap-2 shadow-2xs focus-within:ring-2 focus-within:ring-primary/20">
+                <span class="material-icons-round text-primary text-xl">search</span>
+                <input
+                  id="globalSearchInput"
+                  type="text"
+                  value="${appState.searchQuery}"
+                  oninput="updateGlobalSearch(this.value)"
+                  placeholder="Tafuta zahanati, soko, mtaa..."
+                  class="flex-1 text-sm text-textMain placeholder:text-textMuted bg-transparent focus:outline-none"
+                />
+                ${appState.searchQuery ? `
+                  <button type="button" onclick="updateGlobalSearch('')" class="text-textMuted hover:text-textMain cursor-pointer">
+                    <span class="material-icons-round text-lg">cancel</span>
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+
+            <!-- Horizontal Category Filter Chips -->
+            <div class="mt-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              ${['Zote', ...CATEGORIES.map(c => c.id)].map(chip => {
+                const selected = activeCat === chip;
+                return `
+                  <button type="button" onclick="selectSearchChip('${chip}')" class="shrink-0 h-8 px-3 rounded-full text-xs font-semibold transition cursor-pointer ${
+                    selected
+                      ? 'bg-primary text-white shadow-2xs'
+                      : 'bg-white text-textMain border border-slate-200 hover:bg-slate-50'
+                  }">
+                    ${chip}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Search Results / Empty State -->
+          <div class="screen-scroll px-4 py-3 space-y-3">
+            <div class="flex items-center justify-between text-xs text-textMuted">
+              <span>${q ? `Matokeo ya "${appState.searchQuery}"` : `Orodha (${activeCat})`}</span>
+              <span class="font-bold text-primary">${results.length}</span>
+            </div>
+
+            ${results.length > 0 ? results.map(srv => renderServiceCard(srv)).join('') : `
+              <div class="bg-white rounded-3xl p-7 text-center shadow-m3Card border border-slate-100 mt-5">
+                <div class="w-14 h-14 rounded-2xl bg-primaryLight text-primary flex items-center justify-center mx-auto mb-3">
+                  <span class="material-icons-round text-3xl">search_off</span>
+                </div>
+                <h2 class="font-display font-bold text-base text-textMain">Hakuna matokeo</h2>
+                <p class="text-xs text-textMuted mt-1.5 leading-relaxed">
+                  Jaribu kutafuta neno lingine kama "Zahanati", "Soko", "Kabwana", au "Lodge".
+                </p>
+                <button type="button" onclick="resetSearchFilters()" class="mt-4 h-10 px-4 rounded-xl bg-primaryLight text-primary text-xs font-bold hover:bg-primary hover:text-white transition cursor-pointer">
+                  Safisha Utafutaji
+                </button>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMapScreen() {
+      const approved = services.filter(s => s.approved);
+      const activeSrv = approved.find(s => s.id === appState.selectedMapServiceId) || approved[0];
+      const activeCat = getCategoryMeta(activeSrv.category);
+      const safeName = activeSrv.name.replace(/'/g, "\\'");
+
+      return `
+        <div class="relative w-full h-full overflow-hidden select-none">
+          ${renderShiratiSvgMap(false, activeSrv.id)}
+
+          <!-- Floating Glass Search Bar -->
+          <div class="absolute top-3 left-3.5 right-3.5 z-20">
+            <button type="button" onclick="navigateTo('search')" class="w-full h-11 rounded-2xl glass-surface px-3.5 flex items-center gap-2 text-xs text-textMuted text-left cursor-pointer">
+              <span class="material-icons-round text-primary text-lg">search</span>
+              <span class="truncate">Tafuta huduma kwenye ramani ya Shirati...</span>
+            </button>
+          </div>
+
+          <!-- Frosted "Niko Wapi" Button -->
+          <button
+            type="button"
+            onclick="triggerNikoWapi()"
+            class="absolute bottom-52 right-3.5 z-20 h-10 px-3.5 rounded-2xl glass-surface text-textMain flex items-center gap-1.5 text-xs font-bold hover:bg-white transition cursor-pointer"
+          >
+            <span class="material-icons-round text-primary text-base">my_location</span>
+            <span>Niko Wapi</span>
+          </button>
+
+          <!-- Slide-up Frosted Glass Bottom Sheet -->
+          <div class="absolute bottom-0 left-0 right-0 z-20 glass-surface bg-white/88 rounded-t-3xl p-4 border-b-0">
+            <div class="w-10 h-1 rounded-full bg-slate-300 mx-auto mb-2.5"></div>
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 cursor-pointer" onclick="navigateTo('detail', { serviceId: '${activeSrv.id}' })">
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold" style="background:${activeCat.bg};color:${activeCat.color}">
+                  ${activeCat.emoji} ${activeCat.label}
+                </span>
+                <h2 class="font-display font-bold text-base text-textMain mt-1 truncate">${activeSrv.name}</h2>
+                <p class="text-xs text-textMuted flex items-center gap-1 mt-0.5 truncate">
+                  <span class="material-icons-round text-xs text-primary">place</span>
+                  <span>${activeSrv.street} • ${activeSrv.landmark}</span>
+                </p>
+              </div>
+              <button type="button" onclick="navigateTo('detail', { serviceId: '${activeSrv.id}' })" class="shrink-0 px-2.5 py-1 rounded-xl bg-primaryLight text-primary text-[11px] font-bold cursor-pointer">
+                Maelezo
+              </button>
+            </div>
+
+            <div class="mt-3 flex items-center gap-1.5">
+              <button type="button" onclick="triggerCall('${activeSrv.phone}', '${safeName}')" class="flex-1 h-10 rounded-xl bg-primary hover:bg-primaryDark text-white text-[11.5px] font-semibold flex items-center justify-center gap-1 transition cursor-pointer">
+                <span class="material-icons-round text-sm">call</span>
+                <span>Piga Simu</span>
+              </button>
+              <button type="button" onclick="triggerWhatsApp('${activeSrv.whatsapp}', '${safeName}')" class="flex-1 h-10 rounded-xl bg-whatsapp hover:bg-whatsappDark text-white text-[11.5px] font-semibold flex items-center justify-center gap-1 transition cursor-pointer">
+                <span class="material-icons-round text-sm text-white">chat</span>
+                <span>WhatsApp</span>
+              </button>
+              <button type="button" onclick="navigateTo('navigation', { serviceId: '${activeSrv.id}' })" class="h-10 px-3 rounded-xl bg-primaryLight hover:bg-primary text-primary hover:text-white text-[11.5px] font-bold flex items-center justify-center gap-1 transition cursor-pointer">
+                <span class="material-icons-round text-sm">navigation</span>
+                <span>Anza Safari</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderNavigationScreen() {
+      const target = getServiceById('srv-1');
+      const safeName = target.name.replace(/'/g, "\\'");
+
+      return `
+        <div class="relative w-full h-full overflow-hidden select-none">
+          ${renderShiratiSvgMap(true, target.id)}
+
+          <!-- Frosted Blue Glass Top Instruction Banner -->
+          <div class="absolute top-3 left-3.5 right-3.5 z-20 glass-blue rounded-3xl p-4 text-white">
+            <div class="flex items-center justify-between text-[11px] text-blue-100 mb-1.5">
+              <span class="inline-flex items-center gap-1 font-medium">
+                <span class="material-icons-round text-xs text-accent">schedule</span>
+                Dakika 3 · Mita 250 · Kufika 09:44
+              </span>
+              <span class="material-icons-round text-base text-white/90">volume_up</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+                <span class="material-icons-round text-2xl text-white">turn_right</span>
+              </div>
+              <div class="min-w-0">
+                <h1 class="font-display font-extrabold text-[16px] leading-snug">
+                  Mita 120 · Kulia Barabara ya Soko Kuu
+                </h1>
+                <p class="text-xs text-blue-100 mt-0.5 truncate">Kuelekea ${target.name}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Frosted "Niko Wapi" Button -->
+          <button
+            type="button"
+            onclick="triggerNikoWapi()"
+            class="absolute bottom-44 right-3.5 z-20 h-10 px-3.5 rounded-2xl glass-surface text-textMain flex items-center gap-1.5 text-xs font-bold hover:bg-white transition cursor-pointer"
+          >
+            <span class="material-icons-round text-primary text-base">my_location</span>
+            <span>Niko Wapi</span>
+          </button>
+
+          <!-- Frosted Glass Bottom Navigation Card -->
+          <div class="absolute bottom-3 left-3.5 right-3.5 z-20 glass-surface bg-white/88 rounded-3xl p-4">
+            <div class="flex items-baseline justify-between">
+              <div>
+                <span class="font-display font-extrabold text-base text-primary">Dakika 3</span>
+                <span class="text-xs font-semibold text-textMuted ml-1">· Mita 250</span>
+              </div>
+              <span class="text-xs font-semibold text-textMain">Saa 09:44</span>
+            </div>
+            <div class="text-sm font-display font-bold text-textMain mt-1">${target.name}</div>
+            <div class="text-xs text-textMuted">${target.street}, Shirati</div>
+
+            <div class="mt-3 flex items-center gap-1.5">
+              <button type="button" onclick="triggerCall('${target.phone}', '${safeName}')" class="flex-1 h-10 rounded-xl bg-primary hover:bg-primaryDark text-white text-xs font-semibold flex items-center justify-center gap-1 transition cursor-pointer">
+                <span class="material-icons-round text-sm">call</span>
+                <span>Piga Simu</span>
+              </button>
+              <button type="button" onclick="triggerWhatsApp('${target.whatsapp}', '${safeName}')" class="flex-1 h-10 rounded-xl bg-whatsapp hover:bg-whatsappDark text-white text-xs font-semibold flex items-center justify-center gap-1 transition cursor-pointer">
+                <span class="material-icons-round text-sm text-white">chat</span>
+                <span>WhatsApp</span>
+              </button>
+              <button type="button" onclick="navigateTo('map', { serviceId: '${target.id}' })" class="h-10 px-3 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-textMain text-xs font-bold flex items-center justify-center gap-1 transition cursor-pointer">
+                <span class="material-icons-round text-sm">close</span>
+                <span>Maliza</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRegisterScreen() {
+      const f = appState.registerForm;
+
+      return `
+        <div class="flex flex-col h-full">
+          <header class="h-14 px-3 bg-white border-b border-slate-200/70 flex items-center gap-2 shrink-0">
+            <button type="button" onclick="navigateTo('home')" aria-label="Rudi" class="w-9 h-9 rounded-xl bg-surfaceBg hover:bg-slate-200 flex items-center justify-center text-textMain cursor-pointer">
+              <span class="material-icons-round text-lg">arrow_back</span>
+            </button>
+            <h1 class="font-display font-bold text-base text-textMain">Sajili Huduma Yako</h1>
+          </header>
+
+          <form onsubmit="submitRegisterForm(event)" class="screen-scroll px-4 py-3.5 space-y-3 pb-7">
+            <div>
+              <label class="block text-xs font-semibold text-textMain mb-1">1. Jina la huduma *</label>
+              <input type="text" required value="${f.name}" oninput="updateFormField('name', this.value)" placeholder="Mf. Duka la Dawa Shirati" class="w-full h-10 rounded-xl bg-white border border-slate-200 px-3 text-xs text-textMain focus:outline-none focus:border-primary" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-textMain mb-1">2. Aina / Kategoria *</label>
+              <select onchange="updateFormField('category', this.value)" class="w-full h-10 rounded-xl bg-white border border-slate-200 px-3 text-xs text-textMain focus:outline-none focus:border-primary">
+                ${CATEGORIES.map(c => `<option value="${c.id}" ${f.category === c.id ? 'selected' : ''}>${c.emoji} ${c.label}</option>`).join('')}
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-textMain mb-1">3. Maelezo ya huduma</label>
+              <textarea rows="2" oninput="updateFormField('description', this.value)" placeholder="Eleza huduma au bidhaa unazotoa..." class="w-full rounded-xl bg-white border border-slate-200 p-2.5 text-xs text-textMain focus:outline-none focus:border-primary">${f.description}</textarea>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-semibold text-textMain mb-1">4. Mtaa *</label>
+                <input type="text" required value="${f.street}" oninput="updateFormField('street', this.value)" placeholder="Mf. Mtaa wa Kabwana" class="w-full h-10 rounded-xl bg-white border border-slate-200 px-3 text-xs text-textMain focus:outline-none focus:border-primary" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-textMain mb-1">5. Alama ya karibu</label>
+                <input type="text" value="${f.landmark}" oninput="updateFormField('landmark', this.value)" placeholder="Karibu na Soko" class="w-full h-10 rounded-xl bg-white border border-slate-200 px-3 text-xs text-textMain focus:outline-none focus:border-primary" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-semibold text-textMain mb-1">6. Namba ya simu *</label>
+                <input type="tel" required value="${f.phone}" oninput="updateFormField('phone', this.value)" placeholder="+255 7XX XXX XXX" class="w-full h-10 rounded-xl bg-white border border-slate-200 px-3 text-xs text-textMain focus:outline-none focus:border-primary" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-textMain mb-1">7. WhatsApp</label>
+                <input type="tel" value="${f.whatsapp}" oninput="updateFormField('whatsapp', this.value)" placeholder="+255 7XX XXX XXX" class="w-full h-10 rounded-xl bg-white border border-slate-200 px-3 text-xs text-textMain focus:outline-none focus:border-primary" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-textMain mb-1">8. Saa za kazi</label>
+              <input type="text" value="${f.hours}" oninput="updateFormField('hours', this.value)" placeholder="Jumatatu – Jumamosi, 08:00 – 18:00" class="w-full h-10 rounded-xl bg-white border border-slate-200 px-3 text-xs text-textMain focus:outline-none focus:border-primary" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-semibold text-textMain mb-1">9. Jina la mmiliki</label>
+                <input type="text" value="${f.owner}" oninput="updateFormField('owner', this.value)" placeholder="Jina kamili" class="w-full h-10 rounded-xl bg-white border border-slate-200 px-3 text-xs text-textMain focus:outline-none focus:border-primary" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-textMain mb-1">10. Nafasi</label>
+                <input type="text" value="${f.role}" oninput="updateFormField('role', this.value)" placeholder="Mmiliki / Meneja" class="w-full h-10 rounded-xl bg-white border border-slate-200 px-3 text-xs text-textMain focus:outline-none focus:border-primary" />
+              </div>
+            </div>
+
+            <!-- Toggle Badge: Pata Location Yangu (GPS) -->
+            <button type="button" onclick="toggleFormLocation()" class="w-full h-11 rounded-xl border transition flex items-center justify-center gap-2 text-xs font-bold cursor-pointer ${
+              f.locationCaptured
+                ? 'border-whatsapp bg-emerald-50 text-emerald-800'
+                : 'border-primary/40 bg-primaryLight/70 text-primary hover:bg-primaryLight'
+            }">
+              <span class="material-icons-round text-base">${f.locationCaptured ? 'check_circle' : 'my_location'}</span>
+              <span>${f.locationCaptured ? 'GPS Imenaswa: Shirati (-1.124, 33.978) ✓' : 'Pata Location Yangu (GPS)'}</span>
+            </button>
+
+            <!-- Consent Checkbox -->
+            <label class="flex items-start gap-2.5 bg-white p-3 rounded-xl border border-slate-200/80 cursor-pointer">
+              <input type="checkbox" ${f.consent ? 'checked' : ''} onchange="updateFormField('consent', this.checked)" class="mt-0.5 w-4 h-4 accent-primary rounded cursor-pointer" />
+              <span class="text-xs text-textMuted leading-relaxed">
+                Ninathibitisha kuwa taarifa hizi ni sahihi na nakubali zionekane hadharani <strong class="text-textMain">Shirati Huduma</strong>.
+              </span>
+            </label>
+
+            <!-- Large Blue Tuma Button -->
+            <button type="submit" class="w-full h-12 rounded-xl bg-primary hover:bg-primaryDark font-display font-bold text-sm text-white shadow-m3Float transition flex items-center justify-center gap-2 cursor-pointer">
+              <span class="material-icons-round text-lg">send</span>
+              <span>Tuma</span>
+            </button>
+          </form>
+        </div>
+      `;
+    }
+
+    function renderAdminScreen() {
+      const pending = services.filter(s => !s.approved);
+      const approved = services.filter(s => s.approved);
+      const list = appState.adminTab === 'pending' ? pending : approved;
+
+      return `
+        <div class="flex flex-col h-full">
+          <header class="h-14 px-4 bg-white border-b border-slate-200/70 flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-2">
+              <span class="material-icons-round text-primary text-xl">admin_panel_settings</span>
+              <h1 class="font-display font-bold text-base text-textMain">Usimamizi wa Huduma</h1>
+            </div>
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-primaryLight text-primary">Admin</span>
+          </header>
+
+          <!-- Tabs: Zisizoidhinishwa | Zilizoidhinishwa -->
+          <div class="bg-white border-b border-slate-200 grid grid-cols-2 shrink-0">
+            <button
+              type="button"
+              onclick="switchAdminTab('pending')"
+              class="h-11 text-xs font-bold flex items-center justify-center gap-1.5 border-b-2 transition cursor-pointer ${
+                appState.adminTab === 'pending'
+                  ? 'border-primary text-primary bg-primaryLight/35'
+                  : 'border-transparent text-textMuted hover:text-textMain'
+              }"
+            >
+              <span>Zisizoidhinishwa</span>
+              <span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-accent text-textMain">${pending.length}</span>
+            </button>
+            <button
+              type="button"
+              onclick="switchAdminTab('approved')"
+              class="h-11 text-xs font-bold flex items-center justify-center gap-1.5 border-b-2 transition cursor-pointer ${
+                appState.adminTab === 'approved'
+                  ? 'border-primary text-primary bg-primaryLight/35'
+                  : 'border-transparent text-textMuted hover:text-textMain'
+              }"
+            >
+              <span>Zilizoidhinishwa</span>
+              <span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-primaryLight text-primary">${approved.length}</span>
+            </button>
+          </div>
+
+          <!-- Listings -->
+          <div class="screen-scroll px-4 py-3 space-y-3">
+            ${list.length > 0 ? list.map(srv => {
+              const cat = getCategoryMeta(srv.category);
+              return `
+                <article class="bg-white rounded-2xl p-3.5 shadow-m3Card border border-slate-100">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold" style="background:${cat.bg};color:${cat.color}">
+                      ${cat.emoji} ${cat.label}
+                    </span>
+                    <span class="text-[11px] font-semibold ${srv.approved ? 'text-emerald-700' : 'text-amber-600'}">
+                      ${srv.approved ? 'Imeidhinishwa' : 'Inasubiri'}
+                    </span>
+                  </div>
+
+                  <h2 class="font-display font-bold text-sm text-textMain mt-2">${srv.name}</h2>
+                  <p class="text-xs text-textMuted mt-0.5">${srv.street} • ${srv.landmark}</p>
+                  <p class="text-xs text-textMain mt-1">Simu: <strong>${srv.phone}</strong> • ${srv.owner}</p>
+
+                  <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center gap-2">
+                    ${!srv.approved ? `
+                      <button type="button" onclick="approveService('${srv.id}')" class="flex-1 h-9 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1 transition cursor-pointer">
+                        <span class="material-icons-round text-sm">check_circle</span>
+                        <span>Idhinisha</span>
+                      </button>
+                    ` : ''}
+                    <button type="button" onclick="openDeleteModal('${srv.id}')" class="${!srv.approved ? 'flex-1' : 'w-full'} h-9 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold flex items-center justify-center gap-1 transition cursor-pointer">
+                      <span class="material-icons-round text-sm">delete</span>
+                      <span>Futa</span>
+                    </button>
+                  </div>
+                </article>
+              `;
+            }).join('') : `
+              <div class="bg-white rounded-2xl p-6 text-center shadow-m3Card border border-slate-100 mt-6">
+                <span class="material-icons-round text-3xl text-textMuted mb-2">inbox</span>
+                <p class="text-xs font-semibold text-textMain">Hakuna huduma katika sehemu hii kwa sasa.</p>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 4. EVENT HANDLERS & SHELL RENDERERS
+    // =========================================================================
+
+    function toggleNotifications() {
+      appState.notifOpen = !appState.notifOpen;
+      renderAppContent();
+    }
+
+    function updateCategorySearch(val) {
+      appState.categoryLocalSearch = val;
+      renderAppContent();
+    }
+
+    function selectSubFilter(pill) {
+      appState.selectedSubFilter = pill;
+      renderAppContent();
+    }
+
+    function updateGlobalSearch(val) {
+      appState.searchQuery = val;
+      renderAppContent();
+      const input = document.getElementById('globalSearchInput');
+      if (input) {
+        input.focus();
+        input.setSelectionRange(val.length, val.length);
+      }
+    }
+
+    function selectSearchChip(chip) {
+      appState.searchCategoryFilter = chip;
+      renderAppContent();
+    }
+
+    function resetSearchFilters() {
+      appState.searchQuery = '';
+      appState.searchCategoryFilter = 'Zote';
+      renderAppContent();
+    }
+
+    function selectMapMarker(id) {
+      appState.selectedMapServiceId = id;
+      renderAppContent();
+    }
+
+    function updateFormField(field, value) {
+      appState.registerForm[field] = value;
+    }
+
+    function toggleFormLocation() {
+      appState.registerForm.locationCaptured = !appState.registerForm.locationCaptured;
+      showToast(
+        appState.registerForm.locationCaptured
+          ? 'Niko Wapi: GPS ya Shirati imenaswa'
+          : 'GPS imeondolewa'
+      );
+      renderAppContent();
+    }
+
+    function submitRegisterForm(e) {
+      e.preventDefault();
+      const f = appState.registerForm;
+      if (!f.name.trim() || !f.street.trim() || !f.phone.trim()) {
+        showToast('Tafadhali jaza jina, mtaa, na namba ya simu');
+        return;
+      }
+      if (!f.consent) {
+        showToast('Tafadhali weka tiki kwenye ridhaa ya kuchapisha');
+        return;
+      }
+
+      services.unshift({
+        id: 'srv-' + Date.now(),
+        name: f.name.trim(),
+        category: f.category,
+        subType: f.category,
+        description: f.description.trim() || 'Huduma mpya iliyosajiliwa Shirati.',
+        street: f.street.trim(),
+        landmark: f.landmark.trim() || 'Karibu na Soko la Shirati',
+        phone: f.phone.trim(),
+        whatsapp: (f.whatsapp || f.phone).replace(/[^0-9]/g, '') || '255754210112',
+        hours: f.hours.trim() || 'Jumatatu – Jumamosi, 08:00 – 18:00',
+        owner: f.owner.trim() || 'Mtoa Huduma Shirati',
+        role: f.role.trim() || 'Mmiliki',
+        approved: false,
+        isNew: false,
+        verified: false,
+        mapX: 48,
+        mapY: 46,
+        statusBadge: 'Inasubiri'
+      });
+
+      appState.adminTab = 'pending';
+      document.getElementById('successModal').classList.remove('hidden');
+    }
+
+    function closeSuccessDialog(nextScreen = 'home') {
+      document.getElementById('successModal').classList.add('hidden');
+      appState.registerForm = {
+        name: '',
+        category: 'Afya',
+        description: '',
+        street: '',
+        landmark: '',
+        phone: '',
+        whatsapp: '',
+        hours: '',
+        owner: '',
+        role: '',
+        locationCaptured: false,
+        consent: false
+      };
+      navigateTo(nextScreen);
+    }
+
+    function switchAdminTab(tab) {
+      appState.adminTab = tab;
+      renderAppContent();
+    }
+
+    function approveService(id) {
+      const target = services.find(s => s.id === id);
+      if (target) {
+        target.approved = true;
+        target.verified = true;
+        target.statusBadge = 'Imeidhinishwa';
+        showToast(`"${target.name}" imeidhinishwa`);
+        renderAppContent();
+      }
+    }
+
+    function openDeleteModal(id) {
+      const target = services.find(s => s.id === id);
+      if (!target) return;
+      document.getElementById('deleteTargetName').textContent = `Una uhakika unataka kufuta "${target.name}"?`;
+      document.getElementById('confirmDeleteBtn').onclick = () => {
+        services = services.filter(s => s.id !== id);
+        if (appState.selectedServiceId === id && services.length > 0) {
+          appState.selectedServiceId = services[0].id;
+        }
+        closeDeleteModal();
+        showToast(`"${target.name}" imefutwa`);
+        renderAppContent();
+      };
+      document.getElementById('deleteModal').classList.remove('hidden');
+    }
+
+    function closeDeleteModal() {
+      document.getElementById('deleteModal').classList.add('hidden');
+    }
+
+    function renderScreenSwitcher() {
+      const container = document.getElementById('screenSwitcher');
+      container.innerHTML = SCREEN_TABS.map(tab => {
+        const active = appState.currentScreen === tab.id;
+        return `
+          <button
+            type="button"
+            role="tab"
+            aria-selected="${active}"
+            onclick="navigateTo('${tab.id}')"
+            class="shrink-0 h-9 px-3 rounded-xl text-xs font-bold transition cursor-pointer ${
+              active
+                ? 'bg-primary text-white shadow-sm'
+                : 'glass-surface text-textMain hover:border-primary/40'
+            }"
+          >
+            ${tab.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderBottomNav() {
+      const nav = document.getElementById('bottomNav');
+      if (appState.currentScreen === 'detail' || appState.currentScreen === 'navigation') {
+        nav.classList.add('hidden');
+        return;
+      }
+      nav.classList.remove('hidden');
+
+      const items = [
+        { id: 'home', label: 'Nyumbani', icon: 'home', activeMatch: ['home', 'category'] },
+        { id: 'map', label: 'Ramani', icon: 'map', activeMatch: ['map'] },
+        { id: 'search', label: 'Tafuta', icon: 'search', activeMatch: ['search'] },
+        { id: 'register', label: 'Sajili', icon: 'add_circle_outline', activeMatch: ['register'] },
+        { id: 'admin', label: 'Zaidi', icon: 'more_horiz', activeMatch: ['admin'] }
+      ];
+
+      nav.innerHTML = items.map(item => {
+        const isActive = item.activeMatch.includes(appState.currentScreen);
+        return `
+          <button
+            type="button"
+            onclick="navigateTo('${item.id}')"
+            class="flex-1 h-12 rounded-xl flex flex-col items-center justify-center gap-0.5 transition cursor-pointer ${
+              isActive ? 'text-primary' : 'text-textMuted hover:text-textMain'
+            }"
+          >
+            <div class="${isActive ? 'bg-primaryLight px-3 py-0.5 rounded-full' : ''} flex items-center justify-center">
+              <span class="material-icons-round text-[20px]">${item.icon}</span>
+            </div>
+            <span class="text-[11px] ${isActive ? 'font-bold' : 'font-medium'}">${item.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderAppContent() {
+      const container = document.getElementById('appContent');
+      switch (appState.currentScreen) {
+        case 'home':
+          container.innerHTML = renderHomeScreen();
+          break;
+        case 'category':
+          container.innerHTML = renderCategoryScreen();
+          break;
+        case 'detail':
+          container.innerHTML = renderDetailScreen();
+          break;
+        case 'search':
+          container.innerHTML = renderSearchScreen();
+          break;
+        case 'map':
+          container.innerHTML = renderMapScreen();
+          break;
+        case 'navigation':
+          container.innerHTML = renderNavigationScreen();
+          break;
+        case 'register':
+          container.innerHTML = renderRegisterScreen();
+          break;
+        case 'admin':
+          container.innerHTML = renderAdminScreen();
+          break;
+        default:
+          container.innerHTML = renderHomeScreen();
+      }
+    }
+
+    function renderAll() {
+      renderScreenSwitcher();
+      renderAppContent();
+      renderBottomNav();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
