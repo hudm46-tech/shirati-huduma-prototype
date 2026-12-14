@@ -47,7 +47,7 @@
     body {
       font-family: 'Inter', sans-serif;
       background: #F3F6FA;
-      color: #1A1A1A;
+      color: #1A1A1A; transition: background 0.2s, color 0.2s;
       min-height: 100vh;
     }
 
@@ -397,6 +397,19 @@
       }
     }
 
+
+    /* Dark mode fixes for cards and text */
+    html.dark .bg-white { background-color: #1E293B !important; border-color: #334155 !important; }
+    html.dark .text-textMain { color: #F8FAFC !important; }
+    html.dark .text-textMuted { color: #94A3B8 !important; }
+    html.dark .bg-surfaceBg { background-color: #0F172A !important; }
+    html.dark .glass-surface { background: rgba(15, 23, 42, 0.78) !important; border-color: rgba(51, 65, 85, 0.75) !important; }
+    html.dark .glass-nav { background: rgba(15, 23, 42, 0.88) !important; border-top-color: rgba(51, 65, 85, 0.85) !important; }
+    html.dark body { background: #0B1220 !important; }
+    /* Ensure light-colored mini cards inside Huduma Mpya keep dark readable text */
+    html.dark .huduma-card-inner span,
+    html.dark .huduma-card-inner div { color: #1E293B !important; }
+    
   </style>
 </head>
 <body class="antialiased selection:bg-primaryLight selection:text-primary overflow-hidden">
@@ -1108,10 +1121,10 @@
                     <div onclick="navigateTo('detail', { serviceId: '${srv.id}' })" class="cursor-pointer">
                       <div class="h-24 rounded-xl mb-2.5 p-3 flex flex-col justify-between relative overflow-hidden" style="background:${cat.bg}">
                         <div class="flex items-center justify-between">
-                          <span class="px-2 py-0.5 rounded-full bg-white/95 text-[10px] font-bold" style="color:${cat.color}">${cat.label.toUpperCase()}</span>
-                          <span class="text-xl">${cat.emoji || "✨"}</span>
+                          <span class="px-2 py-0.5 rounded-full bg-white text-[10px] font-bold shadow-2xs" style="color:${cat.color}">${cat.label.toUpperCase()}</span>
+                          <span class="text-xl">${cat.emoji || "🏥"}</span>
                         </div>
-                        <span class="text-[11px] font-semibold text-textMain truncate">${srv.street}</span>
+                        <span class="text-[11px] font-semibold text-slate-800 truncate">${srv.street}</span>
                       </div>
                       <h3 class="font-display font-bold text-sm text-textMain truncate">${srv.name}</h3>
                       <p class="text-[11px] text-textMuted mt-0.5 truncate">${srv.landmark}</p>
