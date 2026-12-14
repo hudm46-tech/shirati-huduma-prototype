@@ -65,8 +65,9 @@
 
     /* Mobile Frame 390x844 */
     .phone-frame {
-      width: 390px;
-      height: 844px;
+      width: min(390px, 94vw);
+      height: min(844px, 92vh);
+      max-height: 92dvh;
       border-radius: 44px;
       background: #F3F6FA;
       box-shadow:
@@ -78,6 +79,7 @@
       display: flex;
       flex-direction: column;
       flex-shrink: 0;
+      margin: auto;
     }
 
     @media (max-width: 430px) {
@@ -94,6 +96,11 @@
       overflow-y: auto;
       overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .screen-scroll::-webkit-scrollbar {
+      display: none;
     }
 
     /* Frosted Glassmorphism utility classes */
@@ -146,10 +153,10 @@
     }
   </style>
 </head>
-<body class="antialiased selection:bg-primaryLight selection:text-primary">
+<body class="antialiased selection:bg-primaryLight selection:text-primary overflow-hidden">
 
   <!-- Main Centered Mobile Stage (390x844) -->
-  <main class="w-full flex justify-center items-start px-2 sm:px-4 pb-10">
+  <main class="w-screen h-screen flex justify-center items-center p-2 sm:p-4">
     <div id="phoneFrame" class="phone-frame">
 
       <!-- Status Bar -->
