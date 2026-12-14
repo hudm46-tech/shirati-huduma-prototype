@@ -46,10 +46,7 @@
   <style>
     body {
       font-family: 'Inter', sans-serif;
-      background:
-        radial-gradient(circle at 18% 12%, rgba(29, 91, 214, 0.12) 0%, transparent 38%),
-        radial-gradient(circle at 82% 8%, rgba(37, 211, 102, 0.09) 0%, transparent 34%),
-        #F3F6FA;
+      background: #F3F6FA;
       color: #1A1A1A;
       min-height: 100vh;
     }
@@ -150,36 +147,6 @@
   </style>
 </head>
 <body class="antialiased selection:bg-primaryLight selection:text-primary">
-
-  <!-- Presentation Header & Clickable 8-Screen Switcher Tabs -->
-  <div class="w-full max-w-6xl mx-auto px-4 pt-4 pb-3 flex flex-col items-center gap-3">
-    <div class="flex flex-wrap items-center justify-between w-full gap-2 glass-surface rounded-2xl px-4 py-2.5">
-      <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-xl bg-primary text-white flex items-center justify-center shadow-sm">
-          <span class="material-icons-round text-lg">explore</span>
-        </div>
-        <div>
-          <span class="font-display font-bold text-sm text-textMain">Shirati Huduma</span>
-          <span class="hidden sm:inline-block text-xs text-textMuted ml-2">• 390×844 Interactive Prototype • Kiswahili</span>
-        </div>
-      </div>
-      <div class="flex items-center gap-2 text-xs">
-        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primaryLight text-primary font-semibold">
-          <span class="w-2 h-2 rounded-full bg-primary"></span>
-          Blue #1D5BD6
-        </span>
-        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-semibold">
-          <span class="w-2 h-2 rounded-full bg-whatsapp"></span>
-          WhatsApp #25D366
-        </span>
-      </div>
-    </div>
-
-    <!-- Clickable Page-Switcher Tabs (All 8 Screens) -->
-    <div id="screenSwitcher" class="w-full overflow-x-auto no-scrollbar flex items-center justify-start sm:justify-center gap-1.5 pb-1" role="tablist" aria-label="Badili Skrini">
-      <!-- Populated via JS -->
-    </div>
-  </div>
 
   <!-- Main Centered Mobile Stage (390x844) -->
   <main class="w-full flex justify-center items-start px-2 sm:px-4 pb-10">
@@ -531,17 +498,7 @@
       }
     };
 
-    const SCREEN_TABS = [
-      { id: 'home', label: '1. Nyumbani' },
-      { id: 'category', label: '2. Kategoria' },
-      { id: 'detail', label: '3. Maelezo' },
-      { id: 'search', label: '4. Tafuta' },
-      { id: 'map', label: '5. Ramani' },
-      { id: 'navigation', label: '6. Navigation' },
-      { id: 'register', label: '7. Sajili' },
-      { id: 'admin', label: '8. Admin' }
-    ];
-
+    
     // =========================================================================
     // 2. HELPERS & REUSABLE BUTTONS
     // =========================================================================
@@ -1697,28 +1654,7 @@
       document.getElementById('deleteModal').classList.add('hidden');
     }
 
-    function renderScreenSwitcher() {
-      const container = document.getElementById('screenSwitcher');
-      container.innerHTML = SCREEN_TABS.map(tab => {
-        const active = appState.currentScreen === tab.id;
-        return `
-          <button
-            type="button"
-            role="tab"
-            aria-selected="${active}"
-            onclick="navigateTo('${tab.id}')"
-            class="shrink-0 h-9 px-3 rounded-xl text-xs font-bold transition cursor-pointer ${
-              active
-                ? 'bg-primary text-white shadow-sm'
-                : 'glass-surface text-textMain hover:border-primary/40'
-            }"
-          >
-            ${tab.label}
-          </button>
-        `;
-      }).join('');
-    }
-
+    
     function renderBottomNav() {
       const nav = document.getElementById('bottomNav');
       if (appState.currentScreen === 'detail' || appState.currentScreen === 'navigation') {
@@ -1787,8 +1723,7 @@
     }
 
     function renderAll() {
-      renderScreenSwitcher();
-      renderAppContent();
+          renderAppContent();
       renderBottomNav();
     }
 
