@@ -92,6 +92,38 @@
         padding: 0;
         background: #F3F6FA;
       }
+      html.dark, html.dark body {
+        background: #0B1220 !important;
+      }
+      main {
+        width: 100vw !important;
+        height: 100dvh !important;
+        min-height: 100dvh !important;
+        padding: 6px !important;
+        margin: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        background: #F3F6FA;
+      }
+      html.dark main {
+        background: #0B1220 !important;
+      }
+      .phone-frame {
+        width: min(390px, 96vw) !important;
+        height: min(844px, 96dvh) !important;
+        max-height: 96dvh !important;
+        border-radius: 36px !important;
+        box-shadow:
+          0 0 0 6px #1A1A1A,
+          0 0 0 8px #334155,
+          0 18px 40px rgba(15, 23, 42, 0.22) !important;
+        margin: auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
+      }
+    }
       main {
         width: 100vw !important;
         height: 100dvh !important;
@@ -144,15 +176,19 @@
     }
 
     .screen-scroll {
-      flex: 1 1 0% !important;
+      flex: 1 1 auto !important;
       min-height: 0 !important;
-      overflow-y: auto !important;
+      height: 100% !important;
+      overflow-y: scroll !important;
       overflow-x: hidden !important;
       -webkit-overflow-scrolling: touch !important;
       touch-action: pan-y !important;
-      overscroll-behavior: contain !important;
+      overscroll-behavior-y: contain !important;
       scrollbar-width: none;
       -ms-overflow-style: none;
+    }
+    .screen-scroll::-webkit-scrollbar {
+      display: none;
     }
     .screen-scroll::-webkit-scrollbar {
       display: none;
@@ -319,7 +355,7 @@
       </div>
 
       <!-- Dynamic Screen Container -->
-      <div id="appContent" class="flex-1 min-h-0 flex flex-col overflow-hidden relative">
+      <div id="appContent" class="flex-1 min-h-0 flex flex-col overflow-hidden relative" style="min-height:0;">
         <!-- Active screen renders here -->
       </div>
 
