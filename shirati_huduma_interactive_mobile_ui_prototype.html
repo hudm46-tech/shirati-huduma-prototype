@@ -672,6 +672,106 @@
       0% { transform: translateX(-110%); }
       100% { transform: translateX(260%); }
     }
+  
+    /* ===== PREMIUM SCREEN TRANSITIONS ===== */
+    #appContent {
+      position: relative;
+      perspective: 1200px;
+    }
+    #appContent > div {
+      will-change: transform, opacity;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    @keyframes screenEnterForward {
+      0%   { opacity: 0; transform: translate3d(22px, 0, 0) scale(0.99); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes screenEnterBackward {
+      0%   { opacity: 0; transform: translate3d(-22px, 0, 0) scale(0.99); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes screenEnterFade {
+      0%   { opacity: 0; transform: translate3d(0, 8px, 0); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    .screen-enter-forward  { animation: screenEnterForward 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .screen-enter-backward { animation: screenEnterBackward 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .screen-enter-fade     { animation: screenEnterFade 0.24s ease-out both; }
+
+    .screen-scroll {
+      scroll-behavior: smooth;
+      overscroll-behavior: contain;
+    }
+
+    @keyframes modalBackdropIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    @keyframes modalCardIn {
+      0%   { opacity: 0; transform: scale(0.90) translateY(14px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    #successModal:not(.hidden),
+    #deleteModal:not(.hidden) {
+      animation: modalBackdropIn 0.22s ease-out both;
+    }
+    #successModal:not(.hidden) > div,
+    #deleteModal:not(.hidden) > div {
+      animation: modalCardIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+
+    @keyframes sheetSlideDown {
+      0%   { opacity: 0; transform: translateY(-14px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .notif-sheet-anim {
+      animation: sheetSlideDown 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes sheetSlideUp {
+      0%   { opacity: 0; transform: translateY(24px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .map-sheet-anim {
+      animation: sheetSlideUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    #bottomNav button > div {
+      transition: background-color 0.22s ease, padding 0.22s ease, transform 0.22s ease;
+    }
+    #bottomNav button:active > div {
+      transform: scale(0.92);
+    }
+
+    @keyframes cardStaggerIn {
+      0%   { opacity: 0; transform: translateY(10px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .screen-enter-forward article,
+    .screen-enter-backward article,
+    .screen-enter-fade article {
+      animation: cardStaggerIn 0.32s ease-out both;
+    }
+    .screen-enter-forward article:nth-child(2),
+    .screen-enter-backward article:nth-child(2),
+    .screen-enter-fade article:nth-child(2) { animation-delay: 0.04s; }
+    .screen-enter-forward article:nth-child(3),
+    .screen-enter-backward article:nth-child(3),
+    .screen-enter-fade article:nth-child(3) { animation-delay: 0.08s; }
+    .screen-enter-forward article:nth-child(4),
+    .screen-enter-backward article:nth-child(4),
+    .screen-enter-fade article:nth-child(4) { animation-delay: 0.12s; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
   </style>
 
 </head>
@@ -1064,10 +1164,15 @@
       }, 2500);
     }
 
+    const SCREEN_ORDER = {
+      home: 0, category: 1, detail: 2, search: 1, map: 1, navigation: 2, register: 1, admin: 1
+    };
+
     function navigateTo(screen, options = {}) {
       appState.notifOpen = false;
-      if (screen !== appState.currentScreen) {
-        appState.previousScreen = appState.currentScreen;
+      const prev = appState.currentScreen;
+      if (screen !== prev) {
+        appState.previousScreen = prev;
       }
       if (options.category) {
         appState.selectedCategory = options.category;
@@ -1078,14 +1183,39 @@
         appState.selectedServiceId = options.serviceId;
         appState.selectedMapServiceId = options.serviceId;
       }
+
+      const prevOrder = SCREEN_ORDER[prev] ?? 0;
+      const nextOrder = SCREEN_ORDER[screen] ?? 0;
+      let direction = 'fade';
+      if (screen === prev) {
+        direction = 'fade';
+      } else if (nextOrder > prevOrder || ['detail', 'navigation', 'category'].includes(screen)) {
+        direction = 'forward';
+      } else if (nextOrder < prevOrder || prev === 'detail' || prev === 'navigation') {
+        direction = 'backward';
+      }
+
       appState.currentScreen = screen;
+      appState._transitionDir = direction;
+
       renderAll();
+
+      const container = document.getElementById('appContent');
+      const firstChild = container && container.firstElementChild;
+      if (firstChild) {
+        firstChild.classList.remove('screen-enter-forward', 'screen-enter-backward', 'screen-enter-fade');
+        const cls = direction === 'forward' ? 'screen-enter-forward'
+                  : direction === 'backward' ? 'screen-enter-backward'
+                  : 'screen-enter-fade';
+        void firstChild.offsetWidth;
+        firstChild.classList.add(cls);
+      }
 
       if (screen === 'search') {
         setTimeout(() => {
           const input = document.getElementById('globalSearchInput');
           if (input) input.focus();
-        }, 50);
+        }, 80);
       }
     }
 
@@ -1308,7 +1438,7 @@
 
           <!-- Notification Sheet -->
           ${appState.notifOpen ? `
-            <div class="mx-4 mt-2 glass-surface rounded-2xl p-3.5 z-30 relative">
+            <div class="notif-sheet-anim mx-4 mt-2 glass-surface rounded-2xl p-3.5 z-30 relative">
               <div class="flex items-center justify-between pb-2 border-b border-slate-200/70">
                 <span class="font-display font-bold text-xs text-textMain">Taarifa Mpya Shirati</span>
                 <button type="button" onclick="toggleNotifications()" class="text-xs text-primary font-semibold cursor-pointer">Funga</button>
@@ -1757,7 +1887,7 @@
           </button>
 
           <!-- Slide-up Frosted Glass Bottom Sheet -->
-          <div class="absolute bottom-0 left-0 right-0 z-20 glass-surface bg-white/88 rounded-t-3xl p-4 border-b-0">
+          <div class="map-sheet-anim absolute bottom-0 left-0 right-0 z-20 glass-surface bg-white/88 rounded-t-3xl p-4 border-b-0">
             <div class="w-10 h-1 rounded-full bg-slate-300 mx-auto mb-2.5"></div>
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0 cursor-pointer" onclick="navigateTo('detail', { serviceId: '${activeSrv.id}' })">
@@ -1835,7 +1965,7 @@
           </button>
 
           <!-- Frosted Glass Bottom Navigation Card -->
-          <div class="absolute bottom-3 left-3.5 right-3.5 z-20 glass-surface bg-white/88 rounded-3xl p-4">
+          <div class="map-sheet-anim absolute bottom-3 left-3.5 right-3.5 z-20 glass-surface bg-white/88 rounded-3xl p-4">
             <div class="flex items-baseline justify-between">
               <div>
                 <span class="font-display font-extrabold text-base text-primary">Dakika 3</span>
@@ -2237,6 +2367,7 @@
 
     function renderAppContent() {
       const container = document.getElementById('appContent');
+      if (container) container.scrollTop = 0;
       switch (appState.currentScreen) {
         case 'home':
           container.innerHTML = renderHomeScreen();
