@@ -144,15 +144,18 @@
     }
 
     .screen-scroll {
-      flex: 1 1 0%;
-      min-height: 0;
-      overflow-y: auto;
-      overflow-x: hidden;
-      -webkit-overflow-scrolling: touch;
-      touch-action: pan-y;
-      overscroll-behavior: contain;
+      flex: 1 1 0% !important;
+      min-height: 0 !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      -webkit-overflow-scrolling: touch !important;
+      touch-action: pan-y !important;
+      overscroll-behavior: contain !important;
       scrollbar-width: none;
       -ms-overflow-style: none;
+    }
+    .screen-scroll::-webkit-scrollbar {
+      display: none;
     }
     .screen-scroll::-webkit-scrollbar {
       display: none;
@@ -209,6 +212,90 @@
       background: rgba(29, 91, 214, 0.45);
       animation: pulseRing 1.8s infinite ease-out;
     }
+  
+    /* ================= DARK MODE ================= */
+    html.dark body {
+      background: #0B1220 !important;
+      color: #E5E7EB !important;
+    }
+    html.dark .bg-white,
+    html.dark .bg-white\/80,
+    html.dark .bg-white\/90,
+    html.dark .bg-white\/95 {
+      background-color: #131C2E !important;
+    }
+    html.dark .bg-surfaceBg {
+      background-color: #0F172A !important;
+    }
+    html.dark .text-textMain {
+      color: #F1F5F9 !important;
+    }
+    html.dark .text-textMuted {
+      color: #94A3B8 !important;
+    }
+    html.dark .border-slate-100,
+    html.dark .border-slate-200,
+    html.dark .border-slate-200\/70,
+    html.dark .border-slate-200\/80 {
+      border-color: #24324A !important;
+    }
+    html.dark .glass-surface,
+    html.dark .glass-nav {
+      background: rgba(19, 28, 46, 0.88) !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35) !important;
+    }
+    html.dark .glass-blue {
+      background: linear-gradient(135deg, rgba(29, 91, 214, 0.9) 0%, rgba(15, 35, 90, 0.92) 100%) !important;
+    }
+    html.dark .phone-frame {
+      background: #0B1220 !important;
+    }
+    html.dark .bg-primaryLight {
+      background-color: rgba(29, 91, 214, 0.22) !important;
+    }
+    html.dark .text-primary {
+      color: #60A5FA !important;
+    }
+    html.dark input,
+    html.dark textarea,
+    html.dark select {
+      background-color: #131C2E !important;
+      color: #F1F5F9 !important;
+      border-color: #24324A !important;
+    }
+    html.dark input::placeholder,
+    html.dark textarea::placeholder {
+      color: #64748B !important;
+    }
+    html.dark #toastBanner {
+      background: rgba(15, 23, 42, 0.96) !important;
+    }
+    html.dark svg rect[width="390"] {
+      fill: #101A2C !important;
+    }
+    html.dark svg path[fill="#DCF2E4"] {
+      fill: #153026 !important;
+      opacity: 0.7 !important;
+    }
+    html.dark svg g[stroke="#CBD5E1"] line,
+    html.dark svg g[stroke="#CBD5E1"] path {
+      stroke: #24324A !important;
+    }
+    html.dark svg g[stroke="#FFFFFF"] path {
+      stroke: #1E2C45 !important;
+    }
+    html.dark svg text {
+      fill: #CBD5E1 !important;
+    }
+    /* Dark mode toggle button (floating inside top bar) */
+    .dark-toggle-btn {
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .dark-toggle-btn:active {
+      transform: scale(0.92);
+    }
+
   </style>
 </head>
 <body class="antialiased selection:bg-primaryLight selection:text-primary overflow-hidden">
@@ -822,6 +909,9 @@
               <button type="button" onclick="navigateTo('search')" aria-label="Tafuta" class="w-10 h-10 rounded-full hover:bg-white/80 flex items-center justify-center text-textMain transition cursor-pointer">
                 <span class="material-icons-round text-[21px]">search</span>
               </button>
+              <button type="button" onclick="toggleDarkMode()" id="darkModeBtn" aria-label="Badili Mwonekano" class="dark-toggle-btn w-10 h-10 rounded-full hover:bg-white/80 flex items-center justify-center text-textMain transition cursor-pointer">
+                <span class="material-icons-round text-[21px]" id="darkModeIcon">dark_mode</span>
+              </button>
               <button type="button" onclick="toggleNotifications()" aria-label="Taarifa" class="relative w-10 h-10 rounded-full hover:bg-white/80 flex items-center justify-center text-textMain transition cursor-pointer">
                 <span class="material-icons-round text-[21px]">notifications_none</span>
                 <span class="w-2.5 h-2.5 rounded-full bg-accent border-2 border-white absolute top-2 right-2"></span>
@@ -1186,6 +1276,9 @@
             <div class="flex items-center gap-2">
               <button type="button" onclick="navigateTo('home')" aria-label="Nyumbani" class="w-9 h-9 rounded-xl bg-white hover:bg-slate-100 flex items-center justify-center text-textMain cursor-pointer shrink-0 border border-slate-200/70">
                 <span class="material-icons-round text-lg">arrow_back</span>
+              </button>
+              <button type="button" onclick="toggleDarkMode()" aria-label="Badili Mwonekano" class="dark-toggle-btn w-9 h-9 rounded-xl bg-white hover:bg-slate-100 flex items-center justify-center text-textMain cursor-pointer shrink-0 border border-slate-200/70">
+                <span class="material-icons-round text-lg" id="darkModeIconSearch">dark_mode</span>
               </button>
               <div class="flex-1 h-12 rounded-2xl bg-white border border-primary/35 px-3.5 flex items-center gap-2 shadow-2xs focus-within:ring-2 focus-within:ring-primary/20">
                 <span class="material-icons-round text-primary text-xl">search</span>
@@ -1791,6 +1884,30 @@
           renderAppContent();
       renderBottomNav();
     }
+
+
+    // ================= DARK MODE LOGIC =================
+    function applyDarkModeUI(isDark) {
+      document.documentElement.classList.toggle('dark', isDark);
+      const icons = ['darkModeIcon', 'darkModeIconSearch'];
+      icons.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = isDark ? 'light_mode' : 'dark_mode';
+      });
+    }
+
+    function toggleDarkMode() {
+      const isDark = !document.documentElement.classList.contains('dark');
+      applyDarkModeUI(isDark);
+      try { localStorage.setItem('shirati_theme', isDark ? 'dark' : 'light'); } catch(e) {}
+      showToast(isDark ? 'Dark mode imewashwa' : 'Light mode imewashwa');
+    }
+
+    (function initTheme() {
+      let saved = 'light';
+      try { saved = localStorage.getItem('shirati_theme') || 'light'; } catch(e) {}
+      applyDarkModeUI(saved === 'dark');
+    })();
 
     renderAll();
   </script>
