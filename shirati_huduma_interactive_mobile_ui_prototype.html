@@ -361,6 +361,42 @@
       }
     }
 
+  
+    /* ===== MOBILE TOUCH SCROLL FIX ===== */
+    @media (max-width: 430px) {
+      html, body {
+        position: fixed !important;
+        inset: 0 !important;
+        overflow: hidden !important;
+      }
+      main {
+        position: fixed !important;
+        inset: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100vw !important;
+        height: 100dvh !important;
+        background: #F3F6FA !important;
+      }
+      html.dark main { background: #0B1220 !important; }
+      .phone-frame {
+        width: 100vw !important;
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        display: flex !important;
+        flex-direction: column !important;
+      }
+      .screen-scroll {
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        touch-action: pan-y !important;
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+      }
+    }
+
   </style>
 </head>
 <body class="antialiased selection:bg-primaryLight selection:text-primary overflow-hidden">
@@ -450,16 +486,16 @@
     // =========================================================================
 
     const CATEGORIES = [
-      { id: 'Afya', label: 'Afya', emoji: '🏥', icon: 'local_hospital', color: '#DC2626', bg: '#FEE2E2', count: 24 },
-      { id: 'Elimu', label: 'Elimu', emoji: '🏫', icon: 'school', color: '#1D5BD6', bg: '#E8F0FE', count: 18 },
-      { id: 'Fedha', label: 'Fedha', emoji: '🏦', icon: 'account_balance', color: '#0D9488', bg: '#CCFBF1', count: 20 },
-      { id: 'Serikali', label: 'Serikali', emoji: '🏛️', icon: 'domain', color: '#4F46E5', bg: '#E0E7FF', count: 26 },
-      { id: 'Malazi', label: 'Malazi', emoji: '🏨', icon: 'hotel', color: '#9333EA', bg: '#F3E8FF', count: 15 },
-      { id: 'Biashara', label: 'Biashara', emoji: '🛒', icon: 'shopping_cart', color: '#EA580C', bg: '#FFEDD5', count: 31 },
-      { id: 'Ufundi', label: 'Ufundi', emoji: '🔧', icon: 'build', color: '#D97706', bg: '#FEF3C7', count: 19 },
-      { id: 'Usafiri', label: 'Usafiri', emoji: '🚌', icon: 'directions_bus', color: '#0284C7', bg: '#E0F2FE', count: 16 },
-      { id: 'Ibada', label: 'Ibada', emoji: '🙏', icon: 'volunteer_activism', color: '#15803D', bg: '#DCFCE7', count: 14 },
-      { id: 'Nyingine', label: 'Nyingine', emoji: '✨', icon: 'auto_awesome', color: '#6B7280', bg: '#F3F4F6', count: 10 }
+      { id: 'Afya', label: 'Afya', icon: 'local_hospital', color: '#DC2626', bg: '#FEE2E2', count: 24 },
+      { id: 'Elimu', label: 'Elimu', icon: 'school', color: '#1D5BD6', bg: '#E8F0FE', count: 18 },
+      { id: 'Fedha', label: 'Fedha', icon: 'account_balance', color: '#0D9488', bg: '#CCFBF1', count: 20 },
+      { id: 'Serikali', label: 'Serikali', icon: 'account_balance', color: '#4F46E5', bg: '#E0E7FF', count: 26 },
+      { id: 'Malazi', label: 'Malazi', icon: 'hotel', color: '#9333EA', bg: '#F3E8FF', count: 15 },
+      { id: 'Biashara', label: 'Biashara', icon: 'shopping_cart', color: '#EA580C', bg: '#FFEDD5', count: 31 },
+      { id: 'Ufundi', label: 'Ufundi', icon: 'build', color: '#D97706', bg: '#FEF3C7', count: 19 },
+      { id: 'Usafiri', label: 'Usafiri', icon: 'directions_bus', color: '#0284C7', bg: '#E0F2FE', count: 16 },
+      { id: 'Ibada', label: 'Ibada', icon: 'volunteer_activism', color: '#15803D', bg: '#DCFCE7', count: 14 },
+      { id: 'Nyingine', label: 'Nyingine', icon: 'auto_awesome', color: '#6B7280', bg: '#F3F4F6', count: 10 }
     ];
 
     let services = [
@@ -797,7 +833,7 @@
         <article class="bg-white rounded-2xl p-3.5 shadow-m3Card border border-slate-100 hover:border-primary/30 transition">
           <div class="flex items-center justify-between gap-2 mb-2">
             <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold" style="background:${cat.bg};color:${cat.color}">
-              <span>${cat.emoji}</span>
+              <span class="material-icons-round text-[13px]" style="color:${cat.color}">${cat.icon}</span>
               <span>${cat.label}</span>
             </span>
             <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-primary">
@@ -922,7 +958,7 @@
                 <div class="w-9 h-9 rounded-full flex items-center justify-center shadow-md border-2 ${
                   isSelected ? 'bg-primary text-white border-white' : 'bg-white text-textMain border-primary/70'
                 }">
-                  <span class="text-sm">${cat.emoji}</span>
+                  <span class="material-icons-round text-base" style="color:${cat.color}">${cat.icon}</span>
                 </div>
               </div>
             </button>
@@ -1045,7 +1081,7 @@
               ${CATEGORIES.map(cat => `
                 <button type="button" onclick="navigateTo('category', { category: '${cat.id}' })" class="bg-white rounded-2xl p-3 shadow-m3Card border border-slate-100 hover:border-primary/40 flex items-center gap-2.5 text-left transition active:scale-[0.98] cursor-pointer">
                   <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-lg" style="background:${cat.bg};color:${cat.color}">
-                    <span>${cat.emoji}</span>
+                    <span class="material-icons-round text-[13px]" style="color:${cat.color}">${cat.icon}</span>
                   </div>
                   <div class="min-w-0">
                     <div class="font-display font-bold text-[13.5px] text-textMain truncate">${cat.label}</div>
@@ -1125,7 +1161,7 @@
                 <span class="material-icons-round text-lg">arrow_back</span>
               </button>
               <div>
-                <h1 class="font-display font-bold text-base text-textMain leading-tight">${cat.label} ${cat.emoji}</h1>
+                <h1 class="font-display font-bold text-base text-textMain leading-tight">${cat.label}</h1>
                 <p class="text-[11px] text-textMuted">Huduma za ${cat.label} Shirati</p>
               </div>
             </div>
@@ -1215,8 +1251,8 @@
                   <div class="text-[10px] font-bold uppercase tracking-wider text-primary">${cat.label}</div>
                   <div class="text-xs font-bold text-textMain">${srv.street}</div>
                 </div>
-                <div class="w-14 h-14 rounded-2xl glass-surface flex items-center justify-center text-3xl">
-                  ${cat.emoji}
+                <div class="w-14 h-14 rounded-2xl glass-surface flex items-center justify-center" style="color:${cat.color}">
+                  <span class="material-icons-round text-3xl">${cat.icon}</span>
                 </div>
               </div>
             </div>
@@ -1226,7 +1262,7 @@
               <div>
                 <div class="flex items-center justify-between gap-2">
                   <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold" style="background:${cat.bg};color:${cat.color}">
-                    <span>${cat.emoji}</span>
+                    <span class="material-icons-round text-[13px]" style="color:${cat.color}">${cat.icon}</span>
                     <span>${cat.label}</span>
                   </span>
                   <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primaryLight text-primary text-xs font-semibold">
@@ -1440,7 +1476,7 @@
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0 cursor-pointer" onclick="navigateTo('detail', { serviceId: '${activeSrv.id}' })">
                 <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold" style="background:${activeCat.bg};color:${activeCat.color}">
-                  ${activeCat.emoji} ${activeCat.label}
+                  <span class="material-icons-round text-[12px] align-middle" style="color:${activeCat.color}">${activeCat.icon}</span> <span>${activeCat.label}</span>
                 </span>
                 <h2 class="font-display font-bold text-base text-textMain mt-1 truncate">${activeSrv.name}</h2>
                 <p class="text-xs text-textMuted flex items-center gap-1 mt-0.5 truncate">
@@ -1564,7 +1600,7 @@
             <div>
               <label class="block text-xs font-semibold text-textMain mb-1">2. Aina / Kategoria *</label>
               <select onchange="updateFormField('category', this.value)" class="w-full h-10 rounded-xl bg-white border border-slate-200 px-3 text-xs text-textMain focus:outline-none focus:border-primary">
-                ${CATEGORIES.map(c => `<option value="${c.id}" ${f.category === c.id ? 'selected' : ''}>${c.emoji} ${c.label}</option>`).join('')}
+                ${CATEGORIES.map(c => `<option value="${c.id}" ${f.category === c.id ? 'selected' : ''}>${c.label}</option>`).join('')}
               </select>
             </div>
 
@@ -1690,7 +1726,7 @@
                 <article class="bg-white rounded-2xl p-3.5 shadow-m3Card border border-slate-100">
                   <div class="flex items-center justify-between gap-2">
                     <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold" style="background:${cat.bg};color:${cat.color}">
-                      ${cat.emoji} ${cat.label}
+                      <span class="material-icons-round text-[12px] align-middle" style="color:${cat.color}">${cat.icon}</span> <span>${cat.label}</span>
                     </span>
                     <span class="text-[11px] font-semibold ${srv.approved ? 'text-emerald-700' : 'text-amber-600'}">
                       ${srv.approved ? 'Imeidhinishwa' : 'Inasubiri'}
