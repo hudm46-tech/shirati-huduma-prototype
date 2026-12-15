@@ -30,8 +30,8 @@
             textMuted: '#6B7280',
           },
           fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+            sans: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Text', 'SF Pro Display', 'Inter', 'sans-serif'],
+            display: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'SF Pro Text', 'Plus Jakarta Sans', 'Inter', 'sans-serif'],
           },
           boxShadow: {
             m3Card: '0 4px 16px rgba(15, 23, 42, 0.05)',
@@ -45,14 +45,18 @@
 
   <style>
     body {
-      font-family: 'Inter', sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter', 'Roboto', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
       background: #F3F6FA;
       color: #1A1A1A; transition: background 0.2s, color 0.2s;
       min-height: 100vh;
     }
 
     h1, h2, h3, .font-heading {
-      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Plus Jakarta Sans', 'Inter', sans-serif;
+      letter-spacing: -0.015em;
     }
 
     .no-scrollbar::-webkit-scrollbar {
@@ -629,7 +633,7 @@
       to { opacity: 1; transform: scale(1); }
     }
     .splash-title {
-      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Plus Jakarta Sans', 'Inter', sans-serif;
       font-weight: 800;
       font-size: 22px;
       letter-spacing: -0.02em;
@@ -779,7 +783,7 @@
       left: 0;
       right: 0;
       text-align: center;
-      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Plus Jakarta Sans', 'Inter', sans-serif;
       font-size: 13px;
       font-weight: 800;
       letter-spacing: 0.14em;
