@@ -772,19 +772,115 @@
       }
     }
 
+      #splashScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: linear-gradient(160deg, #DC2626 0%, #B91C1C 55%, #7F1D1D 100%);
+      color: #FFFFFF;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+      padding-bottom: 36px;
+    }
+    #splashScreen .splash-bottom-meta {
+      position: absolute;
+      bottom: 22px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: rgba(255, 255, 255, 0.72);
+    }
+    /* Glitter / sparkle logo */
+    .splash-logo-glitter {
+      position: relative;
+      width: 86px;
+      height: 86px;
+      border-radius: 28px;
+      background: rgba(255,255,255,0.14);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 32px rgba(255,255,255,0.35), 0 18px 44px rgba(0,0,0,0.32);
+      animation: splashPop 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .splash-logo-glitter::before {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 32px;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.55), transparent 60%);
+      opacity: 0.8;
+      animation: glitterGlow 2s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes glitterGlow {
+      0%, 100% { opacity: 0.45; transform: scale(1); }
+      50% { opacity: 0.95; transform: scale(1.05); }
+    }
+    /* Sparkle dots around logo */
+    .sparkle {
+      position: absolute;
+      color: #FFFFFF;
+      opacity: 0.9;
+      animation: sparkleTwinkle 1.8s ease-in-out infinite;
+      text-shadow: 0 0 10px rgba(255,255,255,0.85);
+      pointer-events: none;
+    }
+    .sparkle.s1 { top: -10px; right: -8px; font-size: 16px; animation-delay: 0s; }
+    .sparkle.s2 { bottom: -8px; left: -10px; font-size: 14px; animation-delay: 0.5s; }
+    .sparkle.s3 { top: 40%; left: -16px; font-size: 12px; animation-delay: 0.9s; }
+    @keyframes sparkleTwinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.8) rotate(0deg); }
+      50% { opacity: 1; transform: scale(1.2) rotate(20deg); }
+    }
+    /* Glitter loading spinner */
+    .splash-loader-glitter {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .splash-loader-glitter span {
+      font-size: 14px;
+      color: #FFFFFF;
+      opacity: 0.35;
+      animation: glitterDot 1.2s ease-in-out infinite;
+      text-shadow: 0 0 8px rgba(255,255,255,0.8);
+    }
+    .splash-loader-glitter span:nth-child(2) { animation-delay: 0.2s; }
+    .splash-loader-glitter span:nth-child(3) { animation-delay: 0.4s; }
+    .splash-loader-glitter span:nth-child(4) { animation-delay: 0.6s; }
+    @keyframes glitterDot {
+      0%, 100% { opacity: 0.25; transform: translateY(0) scale(0.9); }
+      50% { opacity: 1; transform: translateY(-3px) scale(1.2); }
+    }
   </style>
 
 </head>
 <body class="antialiased selection:bg-primaryLight selection:text-primary overflow-hidden">
   <!-- Splash Screen -->
   <div id="splashScreen" aria-hidden="true">
-    <div class="splash-logo" style="background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.32);">
-      <span class="material-icons-round" style="font-size:38px;color:#fff;">storefront</span>
+    <div class="splash-logo-glitter">
+      <span class="material-icons-round" style="font-size:40px;color:#fff;">explore</span>
+      <span class="sparkle s1">✦</span>
+      <span class="sparkle s2">✧</span>
+      <span class="sparkle s3">✦</span>
     </div>
-    <div class="splash-title" style="letter-spacing:0.04em;">FEDHA STREET</div>
-    <div class="splash-sub" style="font-weight:600;color:rgba(255,255,255,0.92);">Shirati Huduma</div>
-    <div class="splash-sub" style="margin-top:-6px;">No.1 Code of the Street • Shirati, Mara</div>
-    <div class="splash-loader"></div>
+    <div class="splash-title" style="letter-spacing:0.03em;">Shirati Huduma</div>
+    <div class="splash-loader-glitter">
+      <span>✦</span><span>✦</span><span>✦</span><span>✦</span>
+    </div>
+    <div class="splash-bottom-meta">by Fedha Street</div>
   </div>
 
 
