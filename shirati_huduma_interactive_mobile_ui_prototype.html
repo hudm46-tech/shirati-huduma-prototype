@@ -82,7 +82,7 @@
       margin: auto;
     }
 
-    @media (max-width: 430px) {
+    @media (max-width: 600px) {
       html, body {
         width: 100vw;
         height: 100dvh;
@@ -90,38 +90,25 @@
         overflow: hidden;
         margin: 0;
         padding: 0;
-        background: #F3F6FA;
-      }
-      html.dark, html.dark body {
-        background: #0B1220 !important;
+        background: var(--bg-body);
       }
       main {
         width: 100vw !important;
         height: 100dvh !important;
         min-height: 100dvh !important;
-        padding: 6px !important;
+        padding: 0 !important;
         margin: 0 !important;
         display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        background: #F3F6FA;
-      }
-      html.dark main {
-        background: #0B1220 !important;
+        align-items: stretch !important;
+        justify-content: stretch !important;
       }
       .phone-frame {
-        width: min(390px, 96vw) !important;
-        height: min(844px, 96dvh) !important;
-        max-height: 96dvh !important;
-        border-radius: 36px !important;
-        box-shadow:
-          0 0 0 6px #1A1A1A,
-          0 0 0 8px #334155,
-          0 18px 40px rgba(15, 23, 42, 0.22) !important;
-        margin: auto !important;
-        display: flex !important;
-        flex-direction: column !important;
-        overflow: hidden !important;
+        width: 100vw !important;
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        margin: 0 !important;
       }
     }
       main {
@@ -966,19 +953,7 @@
   <main class="w-screen h-screen flex justify-center items-center p-2 sm:p-4">
     <div id="phoneFrame" class="phone-frame">
 
-      <!-- Status Bar -->
-      <div class="h-10 px-6 flex items-center justify-between text-xs font-semibold text-textMain bg-white/80 backdrop-blur-md select-none shrink-0 border-b border-white/60 z-30">
-        <span>09:41</span>
-        <div class="w-24 h-5 bg-textMain rounded-full flex items-center justify-center">
-          <span class="w-2 h-2 rounded-full bg-primary mr-2"></span>
-          <span class="w-10 h-1.5 rounded-full bg-gray-700"></span>
-        </div>
-        <div class="flex items-center gap-1 text-textMain">
-          <span class="material-icons-round text-[14px]">signal_cellular_alt</span>
-          <span class="material-icons-round text-[14px]">wifi</span>
-          <span class="material-icons-round text-[15px] text-primary">battery_full</span>
-        </div>
-      </div>
+      
 
       <!-- Dynamic Screen Container -->
       <div id="appContent" class="flex-1 min-h-0 flex flex-col overflow-hidden relative" style="min-height:0;">
