@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Shirati Huduma — Interactive Mobile UI Prototype</title>
+  <title>Shirati Connect — Interactive Mobile UI Prototype</title>
   <!-- Load Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Load Google Fonts: Plus Jakarta Sans & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
   <!-- Load Material Icons Rounded -->
   <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet" />
 
@@ -871,6 +871,77 @@
       0%, 100% { opacity: 0.25; transform: translateY(0) scale(0.9); }
       50% { opacity: 1; transform: translateY(-3px) scale(1.2); }
     }
+  
+    /* ===== GLASSMORPHISM MASTER STYLES ===== */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.55);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      box-shadow: 0 8px 32px rgba(15, 23, 42, 0.10);
+    }
+    html.dark .glass-card {
+      background: rgba(30, 41, 59, 0.55);
+      border-color: rgba(148, 163, 184, 0.25);
+    }
+
+    /* AppBar glass enhanced */
+    header.glass-surface {
+      background: rgba(255, 255, 255, 0.65) !important;
+      backdrop-filter: blur(28px) saturate(200%) !important;
+      -webkit-backdrop-filter: blur(28px) saturate(200%) !important;
+    }
+    html.dark header.glass-surface {
+      background: rgba(15, 23, 42, 0.72) !important;
+    }
+
+    /* Bottom nav glass enhanced */
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.62) !important;
+      backdrop-filter: blur(28px) saturate(200%) !important;
+      -webkit-backdrop-filter: blur(28px) saturate(200%) !important;
+      border-top: 1px solid rgba(255, 255, 255, 0.9) !important;
+    }
+    html.dark .glass-nav {
+      background: rgba(15, 23, 42, 0.82) !important;
+      border-top-color: rgba(148, 163, 184, 0.25) !important;
+    }
+
+    /* Floating map sheet glass */
+    .map-sheet-anim {
+      background: rgba(255, 255, 255, 0.72) !important;
+      backdrop-filter: blur(26px) saturate(190%) !important;
+      -webkit-backdrop-filter: blur(26px) saturate(190%) !important;
+    }
+    html.dark .map-sheet-anim {
+      background: rgba(15, 23, 42, 0.82) !important;
+    }
+
+    /* Modals glass */
+    #successModal > div, #deleteModal > div {
+      background: rgba(255, 255, 255, 0.85) !important;
+      backdrop-filter: blur(24px) saturate(180%) !important;
+      -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.8) !important;
+    }
+    html.dark #successModal > div, html.dark #deleteModal > div {
+      background: rgba(30, 41, 59, 0.90) !important;
+      border-color: rgba(148, 163, 184, 0.28) !important;
+    }
+
+    /* Hero banner glass sheen */
+    section .bg-gradient-to-br {
+      position: relative;
+      overflow: hidden;
+    }
+    section .bg-gradient-to-br::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, rgba(255,255,255,0.20) 0%, transparent 45%);
+      pointer-events: none;
+    }
+
   </style>
 
 </head>
@@ -883,7 +954,7 @@
       <span class="sparkle s2">✧</span>
       <span class="sparkle s3">✦</span>
     </div>
-    <div class="splash-title" style="letter-spacing:0.03em;">Shirati Huduma</div>
+    <div class="splash-title" style="letter-spacing:0.03em;">Shirati Connect</div>
     <div class="splash-loader-glitter">
       <span>✦</span><span>✦</span><span>✦</span><span>✦</span>
     </div>
@@ -1524,7 +1595,7 @@
                 <span class="material-icons-round text-lg">explore</span>
               </div>
               <div class="flex flex-col leading-none">
-                <span class="font-display font-extrabold text-[17px] text-primary tracking-tight">Shirati Huduma</span>
+                <span class="font-display font-extrabold text-[17px] text-primary tracking-tight">Shirati Connect</span>
                 <span class="text-[9px] font-semibold text-textMuted tracking-wide">by Fedha Street</span>
               </div>
             </div>
@@ -2184,7 +2255,7 @@
             <label class="flex items-start gap-2.5 bg-white p-3 rounded-xl border border-slate-200/80 cursor-pointer">
               <input type="checkbox" ${f.consent ? 'checked' : ''} onchange="updateFormField('consent', this.checked)" class="mt-0.5 w-4 h-4 accent-primary rounded cursor-pointer" />
               <span class="text-xs text-textMuted leading-relaxed">
-                Ninathibitisha kuwa taarifa hizi ni sahihi na nakubali zionekane hadharani <strong class="text-textMain">Shirati Huduma</strong>.
+                Ninathibitisha kuwa taarifa hizi ni sahihi na nakubali zionekane hadharani <strong class="text-textMain">Shirati Connect</strong>.
               </span>
             </label>
 
